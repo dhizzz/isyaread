@@ -9,6 +9,8 @@
   "scripts": {
     "validate:content": "node scripts/validate-content.ts",
     "check:videos": "node scripts/check-videos.ts",
+    "mark:cuts": "node scripts/serve-cut-marker.ts",
+    "import:cuts": "node scripts/import-cuts.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },

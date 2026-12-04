@@ -1,0 +1,158 @@
+{
+  "code": "b1",
+  "system": "bisindo",
+  "title": "Abjad",
+  "order": 1,
+  "lessons": [
+    {
+      "slug": "bisindo-b1-1",
+      "title": "Huruf A sampai E",
+      "objectives": [
+        "Mengenali A sampai E dari video",
+        "Memperagakan A sampai E"
+      ],
+      "signs": [
+        "bisindo-huruf-a",
+        "bisindo-huruf-b",
+        "bisindo-huruf-c",
+        "bisindo-huruf-d",
+        "bisindo-huruf-e"
+      ],
+      "words": [
+        "ADA",
+        "BACA",
+        "BEDA",
+        "CABE"
+      ],
+      "published": false
+    },
+    {
+      "slug": "bisindo-b1-2",
+      "title": "Huruf F sampai J",
+      "objectives": [
+        "Mengenali F sampai J dari video",
+        "Memperagakan F sampai J"
+      ],
+      "signs": [
+        "bisindo-huruf-f",
+        "bisindo-huruf-g",
+        "bisindo-huruf-h",
+        "bisindo-huruf-i",
+        "bisindo-huruf-j"
+      ],
+      "words": [
+        "HAJI",
+        "BIJI",
+        "GAJAH",
+        "DADA"
+      ],
+      "published": false
+    },
+    {
+      "slug": "bisindo-b1-3",
+      "title": "Huruf K sampai O",
+      "objectives": [
+        "Mengenali K sampai O dari video",
+        "Memperagakan K sampai O"
+      ],
+      "signs": [
+        "bisindo-huruf-k",
+        "bisindo-huruf-l",
+        "bisindo-huruf-m",
+        "bisindo-huruf-n",
+        "bisindo-huruf-o"
+      ],
+      "words": [
+        "NAMA",
+        "KOLAM",
+        "LEMON",
+        "BOLA"
+      ],
+      "published": false
+    },
+    {
+      "slug": "bisindo-b1-4",
+      "title": "Huruf P sampai T",
+      "objectives": [
+        "Mengenali P sampai T dari video",
+        "Memperagakan P sampai T"
+      ],
+      "signs": [
+        "bisindo-huruf-p",
+        "bisindo-huruf-q",
+        "bisindo-huruf-r",
+        "bisindo-huruf-s",
+        "bisindo-huruf-t"
+      ],
+      "words": [
+        "PASAR",
+        "TOPI",
+        "RASA",
+        "SAPI"
+      ],
+      "published": false
+    },
+    {
+      "slug": "bisindo-b1-5",
+      "title": "Huruf U sampai Z",
+      "objectives": [
+        "Mengenali U sampai Z dari video",
+        "Memperagakan U sampai Z"
+      ],
+      "signs": [
+        "bisindo-huruf-u",
+        "bisindo-huruf-v",
+        "bisindo-huruf-w",
+        "bisindo-huruf-x",
+        "bisindo-huruf-y",
+        "bisindo-huruf-z"
+      ],
+      "words": [
+        "UANG",
+        "WAYANG",
+        "ZEBRA",
+        "VAKSIN"
+      ],
+      "published": false
+    },
+    {
+      "slug": "bisindo-b1-ulasan",
+      "title": "Ulasan A sampai Z",
+      "kind": "review",
+      "objectives": [
+        "Mengenali A sampai Z dari video",
+        "Mengeja nama sendiri dan nama kota"
+      ],
+      "signs": [
+        "bisindo-huruf-a",
+        "bisindo-huruf-b",
+        "bisindo-huruf-c",
+        "bisindo-huruf-d",
+        "bisindo-huruf-e",
+        "bisindo-huruf-f",
+        "bisindo-huruf-g",
+        "bisindo-huruf-h",
+        "bisindo-huruf-i",
+        "bisindo-huruf-j",
+        "bisindo-huruf-k",
+        "bisindo-huruf-l",
+        "bisindo-huruf-m",
+        "bisindo-huruf-n",
+        "bisindo-huruf-o",
+        "bisindo-huruf-p",
+        "bisindo-huruf-q",
+        "bisindo-huruf-r",
+        "bisindo-huruf-s",
+        "bisindo-huruf-t",
+        "bisindo-huruf-u",
+        "bisindo-huruf-v",
+        "bisindo-huruf-w",
+        "bisindo-huruf-x",
+        "bisindo-huruf-y",
+        "bisindo-huruf-z"
+      ],
+      "words": [],
+      "published": false
+    }
+  ]
+}
