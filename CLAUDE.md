@@ -36,6 +36,8 @@ pnpm validate:content   validasi isi content/ (gagal dengan nama berkas dan fiel
 pnpm test               uji Vitest
 pnpm typecheck          cek tipe
 pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
+pnpm mark:cuts          alat penanda waktu potong di http://127.0.0.1:8787 (video ditanam, tidak diunduh)
+pnpm import:cuts <csv> --video <ID>   masukkan CSV hasil penanda ke content/, divalidasi dulu (--dry-run)
 
 Pipeline Python, dijalankan dari ml/:
 uv venv --managed-python                buat lingkungan Python 3.12 (sekali)
