@@ -31,7 +31,11 @@ Pipeline model: Python, MediaPipe, scikit-learn, PyTorch, ONNX.
 web/  ml/  content/  supabase/  scripts/  docs/   (lihat bagian 8 brief)
 
 ## Perintah
-Diisi setelah tiket F1-01 selesai.
+pnpm install            pasang dependensi
+pnpm validate:content   validasi isi content/ (gagal dengan nama berkas dan field)
+pnpm test               uji Vitest
+pnpm typecheck          cek tipe
+Perintah web ditambahkan di F1-01, perintah pipeline Python di F0-07.
 
 ## Konvensi
 - Logika inti berupa fungsi murni tanpa React atau DOM.

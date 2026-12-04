@@ -29,6 +29,16 @@ D8 sampai D16 diusulkan Claude Code dan disetujui Yudhis pada 2026-12-04.
 | D15 | Commit F0-01 ada di `main`. Tiket Fase 0 berikutnya dikerjakan di branch `phase-0`, satu commit per tiket, lalu digabung ke `main` setelah G0 lolos dan disetujui Yudhis. Remote GitHub diputuskan di F1-01 | `main` hanya berisi fase yang gerbangnya sudah lolos, dan produksi dideploy dari `main` | Commit langsung ke `main`. Satu branch per tiket |
 | D16 | Diagram yang tidak ikut terekspor (tanda `embedded content` di bagian 6, 7, 13, dan 21) tidak dibuat ulang. Tabel di brief menjadi acuan | Isi diagram sudah tercakup tabel, dan membuat ulang berisiko tidak sama dengan aslinya | Menyalin artefak flowchart ke `docs/` sebagai Mermaid. Ditunda sampai README butuh diagram di F5-06 |
 
+## Usulan baru
+
+Usulan dibuat Claude Code atas delegasi Yudhis ("atur aja", 2026-12-04). Boleh diubah dengan alasan tertulis.
+
+| Kode | Usulan | Alasan | Alternatif yang dipertimbangkan |
+| --- | --- | --- | --- |
+| U13 | Validator konten menambah aturan turunan dari brief: (1) maksimal 7 isyarat per pelajaran biasa (bagian 12); (2) `description` hanya boleh diisi setelah `community_reviewed` (bagian 4 aturan 5); (3) field internal `notes` untuk entri yang meragukan, tidak pernah tampil di UI; (4) pelajaran ulasan ditandai `"kind": "review"`, bebas dari batas 7, dan hanya memuat isyarat dari pelajaran sebelumnya di modul yang sama; (5) status selain `unreviewed` wajib punya `reviewer` dan `date`; (6) sistem isyarat harus cocok dengan nama berkas, folder modul, dan modul yang memakainya; (7) tiap pelajaran punya 1 sampai 3 tujuan (bagian 11); (8) field yang tidak dikenal ditolak | Aturan bagian 11 belum mencakup pelajaran ulasan (B1 punya ulasan A sampai Z, padahal batasnya 7 isyarat), dan klaim tinjauan tanpa nama serta tanggal tidak bisa dibuktikan (bagian 23). Field asing ditolak supaya salah ketik tidak lolos diam-diam | Hanya memakai aturan bagian 11 apa adanya. Menyimpan pelajaran ulasan di luar daftar pelajaran |
+| U14 | Skrip `.ts` dijalankan langsung oleh Node lewat type stripping. Akibatnya: impor relatif memakai ekstensi `.ts`, impor tipe memakai `import type`, sintaks `enum`, namespace, dan parameter properties tidak dipakai, dan `scripts/` mengimpor `content/` lewat path relatif karena Node menolak berkas `.ts` di dalam `node_modules`. Di F1-01, `tsconfig` web perlu `allowImportingTsExtensions` dan Next.js perlu `transpilePackages` untuk `@isyaread/content` | Dokumentasi Node v26.8.1: type stripping berstatus Stable sejak v25.2.0 dan v24.12.0, aktif tanpa flag. Satu dependensi lebih sedikit | `tsx`. Disimpan sebagai cadangan kalau impor dari Next.js bermasalah |
+| U15 | TypeScript 6.0.3, bukan 7.0.2 yang berlabel `latest` | Lihat [VERSIONS.md](VERSIONS.md). Next.js dan typescript-eslint masih memakai API JS TypeScript yang tidak ada di 7.0.2. Diperiksa ulang di F1-01 | TypeScript 7.0.2 |
+
 ## Pertanyaan terbuka baru
 
 | Kode | Pertanyaan | Dibutuhkan sebelum | Default kalau belum dijawab |
@@ -38,3 +48,6 @@ D8 sampai D16 diusulkan Claude Code dan disetujui Yudhis pada 2026-12-04.
 | Q9 | Apakah tangan yang hilang sesaat termasuk "kedipan"? Bagian 13 dan 14 me-reset smoother saat tangan hilang, sedangkan uji di bagian 19 meminta kedipan 100 ms tidak mengulang hitungan | F4-09 | Tangan yang hilang paling lama `DROPOUT_TOLERANCE_MS` membekukan hitungan. Reset hanya terjadi setelah toleransi lewat |
 | Q10 | Bagaimana membandingkan dua video (US-16) kalau hanya satu pemutar YouTube yang boleh aktif per layar (bagian 12)? | F3-03 | Dua pratinjau berdampingan, dan hanya satu pemutar yang dimuat pada satu waktu |
 | Q11 | Bagaimana membatasi laporan tamu (5 per jam) tanpa menyimpan data baru seperti IP? | F3-04 | Akun: 5 laporan per jam. Tamu: satu batas bersama untuk semua laporan tamu per jam, tanpa menyimpan IP |
+| Q12 | Bagaimana frasa pendek di pelajaran kosakata disimpan? Bagian 11 menyebut "frasa pendek untuk kosakata", tapi format konten hanya punya `words` untuk kata ejaan | F1-11 | Field baru `phrases`, berisi daftar urutan slug isyarat. `words` tetap khusus kata ejaan |
+| Q13 | Dari mana angka "perkiraan menit" per pelajaran di daftar modul (bagian 9)? Format konten tidak punya field ini | F1-05 | Tidak ditampilkan sampai waktunya diukur saat uji pengguna. Sebelum itu, daftar modul menampilkan jumlah isyarat saja |
+| Q14 | Di mana daftar "pasangan yang sering tertukar" untuk pengecoh kuis (bagian 12) disimpan? | F2-01 | Berkas `content/confusables/<sistem>.json`, diisi dari hasil kuis atau masukan peninjau. Sebelum terisi, pengecoh diambil acak dari modul yang sama |
