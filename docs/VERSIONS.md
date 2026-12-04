@@ -35,6 +35,7 @@ Versi dependensi langsung ditulis persis di `ml/pyproject.toml`. `ml/requirement
 | --- | --- | --- | --- | --- |
 | mediapipe | 1.3.0 | `isyarat_ml.landmarker` | Mengambil 21 titik tangan dari gambar dataset (brief bagian 7). Wheel `py3-none-macosx_11_0_arm64` tersedia | 1.2.3 (11 November 2026). Versi 1.3.0 dirilis 3 Desember 2026, sehari sebelum dipasang. Catatan rilisnya tidak menyebut perubahan API Python yang memutus, dan API yang terpasang cocok dengan dokumentasi resmi. Kalau muncul regresi, turun ke 1.2.3 |
 | numpy | 2.5.5 | `tests/`, nanti `features.py` | Array gambar untuk `mp.Image` dan titik tangan | Tidak ada. mediapipe sendiri membutuhkannya |
+| pillow | 13.0.0 | `isyarat_ml.audit` | Membuka gambar dataset, menangkap berkas rusak, membaca orientasi EXIF, dan menghitung dHash (U19). Versinya sama dengan yang sudah dibawa matplotlib, jadi isi lock tidak berubah | OpenCV, yang ikut terpasang lewat mediapipe. Ditolak karena ambang dHash 6 bit diukur dengan resize LANCZOS dari Pillow, sedangkan resize OpenCV memakai implementasi lain, jadi ambangnya harus diukur ulang |
 | pytest | 9.2.0 | extra `dev` | Uji Python (brief bagian 7) | `unittest` bawaan. Ditolak karena brief memilih pytest |
 | uv_build | `>=0.13.5,<0.14` | build backend | Memasang `isyarat_ml` (layout `src/`) dalam mode editable. Vendornya sama dengan uv (D13) | hatchling atau setuptools, dari vendor lain. `PYTHONPATH=src`, yang harus ditulis di setiap perintah |
 

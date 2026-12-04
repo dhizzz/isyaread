@@ -43,6 +43,8 @@ uv pip sync requirements.txt            pasang atau samakan paket dengan lock, t
 uv pip compile requirements.in --universal --python-version 3.12 -o requirements.txt
                                         kunci ulang setelah dependensi di pyproject.toml berubah
 .venv/bin/python -m isyarat_ml.assets   unduh model Hand Landmarker, SHA-256 dicek
+.venv/bin/python -m isyarat_ml.audit --system sibi|bisindo
+                                        audit dataset di data/raw/ -> reports/audit/<sistem>.md
 .venv/bin/pytest                        uji Python
 Perintah web ditambahkan di F1-01.
 

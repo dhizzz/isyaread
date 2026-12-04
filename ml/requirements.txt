@@ -40,7 +40,9 @@ packaging==26.4
     #   matplotlib
     #   pytest
 pillow==13.0.0
-    # via matplotlib
+    # via
+    #   isyarat-ml
+    #   matplotlib
 pluggy==1.7.0
     # via pytest
 pycparser==3.12 ; implementation_name != 'PyPy'
