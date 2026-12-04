@@ -36,7 +36,15 @@ pnpm validate:content   validasi isi content/ (gagal dengan nama berkas dan fiel
 pnpm test               uji Vitest
 pnpm typecheck          cek tipe
 pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
-Perintah web ditambahkan di F1-01, perintah pipeline Python di F0-07.
+
+Pipeline Python, dijalankan dari ml/:
+uv venv --managed-python                buat lingkungan Python 3.12 (sekali)
+uv pip sync requirements.txt            pasang atau samakan paket dengan lock, termasuk isyarat_ml
+uv pip compile requirements.in --universal --python-version 3.12 -o requirements.txt
+                                        kunci ulang setelah dependensi di pyproject.toml berubah
+.venv/bin/python -m isyarat_ml.assets   unduh model Hand Landmarker, SHA-256 dicek
+.venv/bin/pytest                        uji Python
+Perintah web ditambahkan di F1-01.
 
 ## Konvensi
 - Logika inti berupa fungsi murni tanpa React atau DOM.
