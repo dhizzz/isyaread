@@ -35,6 +35,7 @@ pnpm install            pasang dependensi
 pnpm validate:content   validasi isi content/ (gagal dengan nama berkas dan field)
 pnpm test               uji Vitest
 pnpm typecheck          cek tipe
+pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
 Perintah web ditambahkan di F1-01, perintah pipeline Python di F0-07.
 
 ## Konvensi
