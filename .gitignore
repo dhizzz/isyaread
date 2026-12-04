@@ -1,0 +1,16 @@
+# Dataset files, extracted landmarks, private recordings, and training runs stay local (brief §8, §15).
+ml/data/
+
+# Secrets live only in env files. .env.example lists variable names without values
+# and must be committed (brief §18), so it is re-included after the .env* pattern.
+.env*
+!.env.example
+
+node_modules/
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+.DS_Store
