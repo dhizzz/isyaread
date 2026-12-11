@@ -81,6 +81,12 @@ Versi dependensi langsung ditulis persis di `ml/pyproject.toml`. `ml/requirement
 
 Paket turunan yang besar dibawa mediapipe dan tidak dipakai langsung: opencv-contrib-python 5.1.0.95, matplotlib 3.11.2, dan sounddevice 0.5.6. Ukuran venv 315 MB.
 
+## Layanan eksternal
+
+| Layanan | Cara pakai | Versi | Dokumentasi dibaca |
+| --- | --- | --- | --- |
+| YouTube IFrame Player API | Skrip `https://www.youtube.com/iframe_api`, dimuat saat pengguna menekan putar. Iframe di `https://www.youtube-nocookie.com/embed/` | Tidak berversi. YouTube memperbaruinya dari server | [Referensi API](https://developers.google.com/youtube/iframe_api_reference) dan [parameter pemutar](https://developers.google.com/youtube/player_parameters), 2026-12-11 |
+
 ## Model
 
 | Berkas | Sumber | SHA-256 | Ukuran | Lisensi |
