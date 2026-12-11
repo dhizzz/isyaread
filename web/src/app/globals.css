@@ -1,24 +1,91 @@
 @import 'tailwindcss';
 
-/* Placeholder colors from the create-next-app template. Design tokens arrive in F1-02. */
+/*
+ * Design tokens from brief §10. Token names follow the brief, so the utilities read bg-bg, text-text, text-muted.
+ * Values for the light theme sit in :root and the dark theme overrides them when the OS asks for dark (U22).
+ * web/tests/unit/tokens.test.ts reads this file and fails when a text and background pair drops below WCAG AA.
+ * on-primary is not in the brief: it is the text color on a primary button, picked per theme to pass AA.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  color-scheme: light dark;
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --text: #1b1f24;
+  --muted: #5b6470;
+  --primary: #1d5fd1;
+  --on-primary: #ffffff;
+  --success: #1e7a46;
+  --warning: #8a5200;
+  --danger: #b3261e;
+  --bisindo: #6b3fa0;
+  --sibi: #0f6b63;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0f1216;
+    --surface: #181d23;
+    --text: #e8ecf1;
+    --muted: #a3adba;
+    --primary: #7fb0ff;
+    --on-primary: #0f1216;
+    --success: #6fd39b;
+    --warning: #f2be5c;
+    --danger: #ff9b92;
+    --bisindo: #c9a6f5;
+    --sibi: #6fd6cb;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* Tailwind's default palette is removed so every color in the UI comes from the tokens above. */
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-bisindo: var(--bisindo);
+  --color-sibi: var(--sibi);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Brief §10: 8 px for controls, 12 px for cards. Spacing keeps Tailwind's 4 px steps. */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  /* One focus style everywhere, in primary, which has at least 5.5:1 against bg in both themes. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* The main element takes focus from the skip link; the outline would frame the whole page. */
+  main:focus {
+    outline: none;
+  }
+}
+
+/* Brief §10: animation follows prefers-reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
