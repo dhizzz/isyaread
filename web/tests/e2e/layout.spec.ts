@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { firstPublishedLesson } from './content-on-disk';
+import { publishedLessonPaths } from './content-on-disk';
 
-const LESSONS = ['bisindo', 'sibi'].flatMap((system) => firstPublishedLesson(system)?.path ?? []);
+const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
 const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/tentang', '/privasi'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 

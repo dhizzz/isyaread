@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
+import { lessonPage, letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
 import { letterSign } from './sign-fixture';
 
 const A = letterSign('A');
@@ -7,6 +7,24 @@ const B = letterSign('B');
 const D = letterSign('D');
 const SIBI_A = letterSign('A', { system: 'sibi' });
 const WORD_SIGN = letterSign('MAKAN', { slug: 'bisindo-makan', type: 'word', category: 'kata' });
+
+describe('lessonPage', () => {
+  const found = (published: boolean) => ({ contentModule: { system: 'bisindo' as const }, lesson: { published } });
+
+  it('gives a published lesson its page under its own system', () => {
+    expect(lessonPage(found(true), 'bisindo')).toEqual({ ...found(true), system: 'bisindo' });
+  });
+
+  it('gives an unpublished lesson no page', () => {
+    expect(lessonPage(found(false), 'bisindo')).toBeNull();
+  });
+
+  it('gives no page under another or an unknown system, or for an unknown lesson', () => {
+    expect(lessonPage(found(true), 'sibi')).toBeNull();
+    expect(lessonPage(found(true), 'asl')).toBeNull();
+    expect(lessonPage(undefined, 'bisindo')).toBeNull();
+  });
+});
 
 describe('letterSigns', () => {
   it('keys the letter signs of one system by their gloss', () => {

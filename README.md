@@ -2,7 +2,7 @@
 
 Web belajar BISINDO dan SIBI: materi video, kuis, kamus, progress, dan latihan huruf lewat webcam yang diproses di browser.
 
-**Status:** Fase 1. Sudah ada pelajaran video BISINDO B1 huruf A sampai E, dengan progress yang disimpan di browser. Kuis, kamus, login, dan latihan webcam belum ada. Semua isyarat belum ditinjau orang Tuli atau pengajar.
+**Status:** Fase 1. Sudah ada modul video BISINDO B1 (abjad A sampai Z: lima pelajaran dan satu ulasan), dengan progress yang disimpan di browser. Kuis, kamus, login, dan latihan webcam belum ada. Semua isyarat belum ditinjau orang Tuli atau pengajar.
 
 Spesifikasi lengkap ada di [docs/BRIEF.md](docs/BRIEF.md), dan keputusan proyek di [docs/DECISIONS.md](docs/DECISIONS.md).
 
