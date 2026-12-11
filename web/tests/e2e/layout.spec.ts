@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/belajar', '/tentang', '/privasi'];
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', '/tentang', '/privasi'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 // Values from the bg token in globals.css, as the browser reports them.
@@ -25,13 +25,13 @@ test.describe('keyboard', () => {
   test('header links come next in reading order and show a focus outline', async ({ page }) => {
     await page.goto('/');
     const order: string[] = [];
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       await page.keyboard.press('Tab');
       order.push(await focusedText(page));
       const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
       expect(outline, `outline on "${order.at(-1)}"`).not.toBe('none');
     }
-    expect(order).toEqual(['Lewati ke konten utama', 'isyaread', 'Belajar', 'Tentang']);
+    expect(order).toEqual(['Lewati ke konten utama', 'isyaread', 'Belajar', 'Tentang', 'BISINDO', 'SIBI']);
   });
 
   test('Enter on a nav link opens the page and marks it as current', async ({ page }) => {
