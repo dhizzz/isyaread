@@ -5,7 +5,7 @@ import { pickContinueLesson, type ContinueCandidate } from '@/features/learn/con
 import { useSystemPreference } from '@/features/learn/system-switcher';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { understoodCount } from '@/features/progress/guest-progress';
-import { useGuestProgress } from '@/features/progress/progress-store';
+import { useGuestProgress } from '@/features/progress/use-guest-progress';
 
 /** "Lanjutkan" for returning visitors (brief §9). Renders nothing for a new visitor or before hydration. */
 export function ContinueCard({ candidates }: { candidates: ContinueCandidate[] }) {

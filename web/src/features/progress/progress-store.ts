@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import { emptyProgress, parseProgress, type GuestProgress } from '@/features/progress/guest-progress';
 import { readStored, storageKey, subscribeStored, writeStored } from '@/lib/local-store';
 
@@ -17,7 +16,7 @@ export function getProgress(): GuestProgress {
 
 // The server has no localStorage, so pages render without progress and fill it in after hydration.
 const SERVER_PROGRESS = emptyProgress();
-const getServerProgress = () => SERVER_PROGRESS;
+export const getServerProgress = () => SERVER_PROGRESS;
 
 /** Applies a change and stores it. Returns false when the browser refused to store it. */
 export function updateProgress(change: (progress: GuestProgress) => GuestProgress): boolean {
@@ -26,6 +25,4 @@ export function updateProgress(change: (progress: GuestProgress) => GuestProgres
   return next === current || writeStored(NAME, JSON.stringify(next));
 }
 
-export function useGuestProgress(): GuestProgress {
-  return useSyncExternalStore(subscribeStored, getProgress, getServerProgress);
-}
+export const subscribeProgress = subscribeStored;

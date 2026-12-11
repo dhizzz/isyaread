@@ -50,3 +50,33 @@ export function subscribeStored(onChange: () => void): () => void {
     window.removeEventListener(CHANGE_EVENT, onChange);
   };
 }
+
+/** Removes every isyaread value on this device (the privacy page's delete button). Returns false when blocked. */
+export function clearAllStored(): boolean {
+  try {
+    const storage = browserStorage();
+    if (!storage) return false;
+    // Keys are collected first, since removing while walking the index would skip entries.
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter(
+      (key): key is string => key?.startsWith(STORAGE_PREFIX) ?? false,
+    );
+    for (const key of keys) storage.removeItem(key);
+  } catch {
+    return false;
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  return true;
+}
+
+/** Whether anything of isyaread is stored on this device. */
+export function hasStored(): boolean {
+  try {
+    const storage = browserStorage();
+    if (!storage) return false;
+    return Array.from({ length: storage.length }, (_, index) => storage.key(index)).some(
+      (key) => key?.startsWith(STORAGE_PREFIX) ?? false,
+    );
+  } catch {
+    return false;
+  }
+}

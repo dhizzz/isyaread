@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readStored, storageKey, subscribeStored, writeStored } from '@/lib/local-store';
+import { clearAllStored, hasStored, readStored, storageKey, subscribeStored, writeStored } from '@/lib/local-store';
 
 describe('local store', () => {
   afterEach(() => {
@@ -58,5 +58,21 @@ describe('local store', () => {
 
     expect(readStored('progress')).toBeNull();
     expect(writeStored('progress', 'x')).toBe(false);
+  });
+
+  it('clears every isyaread value and leaves other sites alone', () => {
+    writeStored('progress', 'x');
+    writeStored('system', 'sibi');
+    window.localStorage.setItem('situs-lain', 'tetap');
+    const onChange = vi.fn();
+    const unsubscribe = subscribeStored(onChange);
+    expect(hasStored()).toBe(true);
+
+    expect(clearAllStored()).toBe(true);
+
+    expect(hasStored()).toBe(false);
+    expect(window.localStorage.getItem('situs-lain')).toBe('tetap');
+    expect(onChange).toHaveBeenCalledOnce();
+    unsubscribe();
   });
 });
