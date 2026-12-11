@@ -33,8 +33,12 @@ web/  ml/  content/  supabase/  scripts/  docs/   (lihat bagian 8 brief)
 ## Perintah
 pnpm install            pasang dependensi
 pnpm validate:content   validasi isi content/ (gagal dengan nama berkas dan field)
-pnpm test               uji Vitest
-pnpm typecheck          cek tipe
+pnpm test               uji Vitest, semua project (--project scripts|web untuk satu)
+pnpm typecheck          cek tipe akar dan web (web: next typegen lalu tsc)
+pnpm lint               ESLint akar (scripts/, content/) dan web/
+pnpm dev                server dev web di http://localhost:3000
+pnpm build              build produksi web
+pnpm e2e                Playwright di build produksi (jalankan pnpm build dulu; sekali: pnpm --filter @isyaread/web exec playwright install chromium)
 pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
 pnpm mark:cuts          alat penanda waktu potong di http://127.0.0.1:8787 (video ditanam, tidak diunduh)
 pnpm import:cuts <csv> --video <ID>   masukkan CSV hasil penanda ke content/, divalidasi dulu (--dry-run)
@@ -48,7 +52,8 @@ uv pip compile requirements.in --universal --python-version 3.12 -o requirements
 .venv/bin/python -m isyarat_ml.audit --system sibi|bisindo
                                         audit dataset di data/raw/ -> reports/audit/<sistem>.md
 .venv/bin/pytest                        uji Python
-Perintah web ditambahkan di F1-01.
+
+Dokumentasi Next.js yang cocok dengan versi terpasang ada di web/node_modules/next/dist/docs/.
 
 ## Konvensi
 - Logika inti berupa fungsi murni tanpa React atau DOM.

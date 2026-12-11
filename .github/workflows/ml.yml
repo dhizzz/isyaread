@@ -1,0 +1,36 @@
+name: ML
+
+# Brief §20: pytest runs only when the ml/ folder changes.
+on:
+  push:
+    branches: [main, 'phase-*']
+    paths: ['ml/**', '.github/workflows/ml.yml']
+  pull_request:
+    paths: ['ml/**', '.github/workflows/ml.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ml-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Same commands as CLAUDE.md. The Python version comes from ml/.python-version.
+      - run: uv venv --managed-python
+      - run: uv pip sync requirements.txt
+      # The model is checked against its SHA-256, so the landmarker test runs instead of being skipped.
+      - run: .venv/bin/python -m isyarat_ml.assets
+      - run: .venv/bin/pytest

@@ -8,6 +8,18 @@ ml/data/
 
 node_modules/
 
+# Next.js build output and generated types (the Next.js 16.5.1 docs say to ignore next-env.d.ts).
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# Playwright output.
+test-results/
+playwright-report/
+playwright/.cache/
+
 .venv/
 __pycache__/
 *.pyc
