@@ -1,6 +1,6 @@
 # Audit dataset huruf (F0-07)
 
-**Status: diputuskan pada 2026-12-04.** BISINDO menjadi sistem webcam pertama dengan 23 huruf. SIBI belum lolos. Bagian audit dari G0 sudah terpenuhi. Yang masih kurang untuk G0 adalah waktu potong 26 entri B1 (F0-04).
+**Status: diputuskan pada 2026-12-04.** BISINDO menjadi sistem webcam pertama dengan 23 huruf. SIBI belum lolos. Pada 2026-12-11, Z ditandai bergerak di video B1, jadi daftar 23 huruf ini menunggu Q15 (temuan 8). Hasil G0 dicatat di [`docs/GATES.md`](../../docs/GATES.md).
 
 Sumber angka:
 
@@ -29,6 +29,7 @@ Dataset yang diaudit: SIBI `xdn2gj38xf-v1` dan `yhsgmynccf-v1`, BISINDO `4xnkvr8
 5. **Label tangan dari MediaPipe tidak bisa diandalkan sendirian.** Di BISINDO ada gambar dua tangan yang keduanya diberi label sama (Left+Left atau Right+Right). Ekstraksi nanti tidak boleh mengurutkan tangan hanya dari label ini.
 6. **Dataset gambar `ywnjpbcz8m` belum diunduh.** Menurut deskripsinya, dataset ini berisi sukarelawan dengan perangkat dan latar berbeda. Dataset ini bisa menjadi dataset BISINDO kedua yang lebih kuat daripada `4xnkvr88tk-v1`.
 7. **Kecocokan dengan video B1 dinilai Yudhis.** Pada 2026-12-04, Yudhis menonton [video B1](https://www.youtube.com/watch?v=YbIIcyWKX9k) bersama lembar contoh dan menyatakan "cocok semua". Rincian per huruf dan per dataset tidak dicatat, jadi hasil ini dicatat sebagai 24 dari 24 menurut pernyataan tersebut.
+8. **Z ditandai bergerak di video B1.** Pada 2026-12-11, saat mengisi waktu potong (F0-04), Yudhis menandai J, R, dan Z sebagai huruf bergerak. Brief bagian 15 hanya menyebut J dan R untuk BISINDO. Kalau Z memang diperagakan dengan gerakan, Z tidak cocok untuk latihan huruf diam. Keputusannya ditunda ke Q15 di [`docs/DECISIONS.md`](../../docs/DECISIONS.md).
 
 ## Keputusan
 
