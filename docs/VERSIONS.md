@@ -73,7 +73,7 @@ Di-pin per SHA commit dari rilis terbaru pada 2026-12-11. Input yang dipakai dic
 | pnpm/action-setup | v6.1.1 | `73e46992e05b19abd31f2f3c20e0e7370d762115` |
 | astral-sh/setup-uv | v10.4.2 | `36300bab3f61b84e19f32b6bd26b7897f3c7e951` |
 
-CI memakai Node 26, sama dengan mesin lokal. Dokumentasi Vercel memakai `26.x` sebagai contoh `engines`, dan versi Node di Vercel dipastikan lagi di F1-10.
+CI memakai Node 26, sama dengan mesin lokal. Pada 2026-12-12, halaman Node.js Versions Vercel mencantumkan 26.x (default), 24.x, dan 22.x. Versi yang benar-benar dipakai dicek di log build pertama (U34).
 
 ## Paket Python (`ml/`)
 
