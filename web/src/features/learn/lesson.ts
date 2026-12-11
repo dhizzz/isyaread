@@ -1,4 +1,15 @@
-import type { Sign, SignSystem } from '@isyaread/content';
+import { isSignSystem, type Sign, type SignSystem } from '@isyaread/content';
+
+type FoundLesson = { contentModule: { system: SignSystem }; lesson: { published: boolean } };
+
+/**
+ * The lesson shown at /belajar/<system>/<slug>, or null. Unpublished lessons, and lessons asked for under another
+ * system, have no page (Q7 default, U25).
+ */
+export function lessonPage<T extends FoundLesson>(found: T | undefined, system: string): (T & { system: SignSystem }) | null {
+  if (!found || !isSignSystem(system) || found.contentModule.system !== system || !found.lesson.published) return null;
+  return { ...found, system };
+}
 
 export type SpelledLetter = { letter: string; slug: string | null };
 export type SpelledWord = { word: string; letters: SpelledLetter[] };

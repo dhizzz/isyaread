@@ -41,6 +41,14 @@ export function signsOnDisk(system: string): SignFile[] {
   }
 }
 
+/** Paths of every published lesson of a system, in teaching order. */
+export function publishedLessonPaths(system: string): string[] {
+  return modulesOnDisk(system)
+    .flatMap((entry) => entry.lessons)
+    .filter((lesson) => lesson.published)
+    .map((lesson) => `/belajar/${system}/${lesson.slug}`);
+}
+
 /** The first published lesson of a system with its signs in teaching order, or null when none is published. */
 export function firstPublishedLesson(system: string) {
   const lesson = modulesOnDisk(system)

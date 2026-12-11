@@ -1,4 +1,4 @@
-import { isSignSystem, type Sign } from '@isyaread/content';
+import type { Sign } from '@isyaread/content';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { SystemBadge } from '@/components/system-badge';
 import { lessonHref } from '@/features/learn/catalog';
-import { letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
+import { lessonPage, letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
 import { LessonStudio } from '@/features/learn/lesson-studio';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { getLesson, getSign, modules, signs } from '@/lib/content';
@@ -22,11 +22,8 @@ export function generateStaticParams() {
   );
 }
 
-/** A published lesson of this system, or nothing: unpublished lessons have no page (Q7 default, U25). */
 function findLesson(system: string, slug: string) {
-  const found = getLesson(slug);
-  if (!found || !isSignSystem(system) || found.contentModule.system !== system || !found.lesson.published) return null;
-  return { ...found, system };
+  return lessonPage(getLesson(slug), system);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
