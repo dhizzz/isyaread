@@ -28,6 +28,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # The Linux MediaPipe wheel loads libEGL when it opens the Hand Landmarker, and the runner image lacks it
+      # (first CI run on 2026-12-11: "libEGL.so.1: cannot open shared object file").
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2
       # Same commands as CLAUDE.md. The Python version comes from ml/.python-version.
       - run: uv venv --managed-python
       - run: uv pip sync requirements.txt
