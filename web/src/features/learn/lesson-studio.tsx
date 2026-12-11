@@ -13,7 +13,8 @@ import {
 import { signStepShortcut, stepSignIndex } from '@/features/learn/shortcuts';
 import { SignInfo } from '@/features/learn/sign-info';
 import { isUnderstood, markLessonOpened, setUnderstood, understoodCount } from '@/features/progress/guest-progress';
-import { updateProgress, useGuestProgress } from '@/features/progress/progress-store';
+import { updateProgress } from '@/features/progress/progress-store';
+import { useGuestProgress } from '@/features/progress/use-guest-progress';
 
 type Props = {
   lessonSlug: string;
