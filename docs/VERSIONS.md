@@ -14,6 +14,7 @@ Dicatat 2026-12-04.
 | git | 2.55.0 |
 | uv | 0.13.5 (Homebrew) |
 | Python untuk `ml/` | 3.12.15 yang dikelola uv, bukan 3.12.14 dari Homebrew. Versi minor dikunci di `ml/.python-version` (D13) |
+| Supabase CLI | Belum dipasang. Dipasang Yudhis lewat Homebrew (`supabase/tap/supabase`) untuk menjalankan migrasi (U32). Versinya dicatat setelah terpasang |
 
 ## Paket Node
 
@@ -54,6 +55,13 @@ Dipasang 2026-12-11 di F1-01. Versi dari create-next-app 16.5.1 dipakai kecuali 
 
 `vite-tsconfig-paths` dari panduan Vitest Next.js tidak dipasang. Alias `@/` ditulis langsung di `web/vitest.config.ts`.
 
+Dipasang 2026-12-12 di F1-08 (U32). Keduanya versi `latest` di npm saat itu.
+
+| Paket | Versi | Alasan | Alternatif yang dipertimbangkan |
+| --- | --- | --- | --- |
+| @supabase/ssr | 0.12.7 | Klien Supabase di server yang menyimpan sesi di cookie: login Google dengan PKCE, penyegaran sesi di `proxy.ts`, dan keluar (brief bagian 7 dan 17). Dipakai sesuai panduan Supabase untuk Next.js | `@supabase/auth-helpers-nextjs`, yang menurut README `@supabase/ssr` sudah usang dan digantikan paket ini. Klien REST Auth buatan sendiri. Ditolak karena PKCE, penyegaran token, dan pemecahan cookie harus ditulis dan diuji ulang |
+| @supabase/supabase-js | 2.120.0 | Peer wajib `@supabase/ssr` (`^2.114.0`). Juga dipakai untuk membaca tabel `profiles` | Tidak ada |
+
 ## GitHub Actions
 
 Di-pin per SHA commit dari rilis terbaru pada 2026-12-11. Input yang dipakai dicek dari `action.yml` di commit itu.
@@ -86,6 +94,8 @@ Paket turunan yang besar dibawa mediapipe dan tidak dipakai langsung: opencv-con
 | Layanan | Cara pakai | Versi | Dokumentasi dibaca |
 | --- | --- | --- | --- |
 | YouTube IFrame Player API | Skrip `https://www.youtube.com/iframe_api`, dimuat saat pengguna menekan putar. Iframe di `https://www.youtube-nocookie.com/embed/` | Tidak berversi. YouTube memperbaruinya dari server | [Referensi API](https://developers.google.com/youtube/iframe_api_reference) dan [parameter pemutar](https://developers.google.com/youtube/player_parameters), 2026-12-11 |
+| Supabase Auth dan Postgres | Dipanggil dari server lewat `@supabase/ssr`. Browser tidak menghubungi Supabase langsung | Layanan terkelola, tidak berversi. Klien dikunci lewat paket di atas | [Server-side auth untuk Next.js](https://supabase.com/docs/guides/auth/server-side/nextjs), [Login with Google](https://supabase.com/docs/guides/auth/social-login/auth-google), [API keys](https://supabase.com/docs/guides/api/api-keys), dan [database migrations](https://supabase.com/docs/guides/deployment/database-migrations), 2026-12-12 |
+| Login Google (OAuth 2.0) | Lewat penyedia Google di Supabase Auth, dengan klien OAuth jenis aplikasi web yang dibuat Yudhis. Cakupan: `openid`, `email`, `profile` | Tidak berversi | [Manage App Audience](https://support.google.com/cloud/answer/15549945) di Google Auth Platform, 2026-12-12 |
 
 ## Model
 

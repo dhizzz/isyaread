@@ -2,7 +2,7 @@
 
 Web belajar BISINDO dan SIBI: materi video, kuis, kamus, progress, dan latihan huruf lewat webcam yang diproses di browser.
 
-**Status:** Fase 1. Sudah ada modul video BISINDO B1 (abjad A sampai Z: lima pelajaran dan satu ulasan), dengan progress yang disimpan di browser. Kuis, kamus, login, dan latihan webcam belum ada. Semua isyarat belum ditinjau orang Tuli atau pengajar.
+**Status:** Fase 1. Sudah ada modul video BISINDO B1 (abjad A sampai Z: lima pelajaran dan satu ulasan), dengan progress yang disimpan di browser. Login Google sudah ada tetapi tidak wajib, dan akun belum menyimpan progress. Kuis, kamus, dan latihan webcam belum ada. Semua isyarat belum ditinjau orang Tuli atau pengajar.
 
 Spesifikasi lengkap ada di [docs/BRIEF.md](docs/BRIEF.md), dan keputusan proyek di [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -16,6 +16,26 @@ pnpm dev        # http://localhost:3000
 pnpm test       # uji unit
 pnpm build && pnpm e2e
 ```
+
+Tanpa pengaturan tambahan, situs berjalan untuk tamu saja: semua materi bisa dipakai dan progress disimpan di browser.
+
+### Login Google (tidak wajib)
+
+Butuh proyek Supabase dengan penyedia Google aktif, dan [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) untuk migrasi.
+
+1. Salin `web/.env.example` ke `web/.env.local`, lalu isi ketiga nilainya. Berkas itu diabaikan git. Isi semuanya atau kosongkan semuanya: kalau hanya sebagian yang diisi, dev dan build berhenti dengan pesan yang menyebut variabelnya.
+2. Jalankan migrasi dari akar repo:
+
+   ```sh
+   supabase login
+   supabase link                         # pilih proyek, kata sandi database diketik di terminal
+   supabase db push --remote --dry-run   # lihat migrasi yang akan dijalankan
+   supabase db push --remote
+   ```
+
+3. Jalankan `pnpm dev`, lalu buka http://localhost:3000 (bukan 127.0.0.1, supaya cookie login cocok dengan `NEXT_PUBLIC_SITE_URL`).
+
+Keputusan dan batasannya ada di U32 dan Q18 di [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Kredit
 
