@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lessonPage, letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
+import { lessonPage, letterSigns, NAME_MAX_LETTERS, nameWords, signsForLesson, spellWords } from '@/features/learn/lesson';
 import { letterSign } from './sign-fixture';
 
 const A = letterSign('A');
@@ -77,5 +77,35 @@ describe('signsForLesson', () => {
     const words = spellWords(['BX'], letterSigns([B], 'bisindo'));
 
     expect(signsForLesson([B], words, bySlug)).toEqual([B]);
+  });
+});
+
+describe('nameWords', () => {
+  it('uppercases and splits on spaces and hyphens', () => {
+    expect(nameWords('  siti nur-aini ')).toEqual({ words: ['SITI', 'NUR', 'AINI'], skipped: false, truncated: false });
+  });
+
+  it('spells accented letters as their base letter', () => {
+    expect(nameWords('Andrée Çakra').words).toEqual(['ANDREE', 'CAKRA']);
+  });
+
+  it('skips digits and punctuation and says so', () => {
+    expect(nameWords("Ma'ruf 2")).toEqual({ words: ['MARUF'], skipped: true, truncated: false });
+  });
+
+  it('skips letters that have no A to Z form', () => {
+    expect(nameWords('Øystein')).toEqual({ words: ['YSTEIN'], skipped: true, truncated: false });
+  });
+
+  it('returns nothing for an empty or letterless input', () => {
+    expect(nameWords('')).toEqual({ words: [], skipped: false, truncated: false });
+    expect(nameWords('123')).toEqual({ words: [], skipped: true, truncated: false });
+  });
+
+  it(`stops at ${NAME_MAX_LETTERS} letters`, () => {
+    const long = nameWords(`${'A'.repeat(NAME_MAX_LETTERS - 2)} BCD EF`);
+    expect(long.words).toEqual(['A'.repeat(NAME_MAX_LETTERS - 2), 'BC']);
+    expect(long.truncated).toBe(true);
+    expect(nameWords('A'.repeat(NAME_MAX_LETTERS)).truncated).toBe(false);
   });
 });

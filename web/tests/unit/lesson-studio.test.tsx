@@ -23,10 +23,17 @@ const Z = letterSign('Z', { region: null });
 const LESSON = [A, B, C];
 const NEXT_STEP = { href: '/belajar/bisindo/fx-2', label: 'Lanjut ke Huruf F sampai J' };
 
-function renderStudio(words: string[] = []) {
+function renderStudio(words: string[] = [], spellName = false) {
   const spelled = spellWords(words, letterSigns([A, B, C, Z], 'bisindo'));
   return render(
-    <LessonStudio lessonSlug="fx-1" lessonSigns={LESSON} signs={[...LESSON, Z]} words={spelled} nextStep={NEXT_STEP} />,
+    <LessonStudio
+      lessonSlug="fx-1"
+      lessonSigns={LESSON}
+      signs={[...LESSON, Z]}
+      words={spelled}
+      nextStep={NEXT_STEP}
+      spellName={spellName}
+    />,
   );
 }
 
@@ -83,7 +90,7 @@ describe('LessonStudio', () => {
     const { container } = render(
       <>
         <input aria-label="Cari" />
-        <LessonStudio lessonSlug="fx-1" lessonSigns={LESSON} signs={LESSON} words={[]} nextStep={NEXT_STEP} />
+        <LessonStudio lessonSlug="fx-1" lessonSigns={LESSON} signs={LESSON} words={[]} nextStep={NEXT_STEP} spellName={false} />
       </>,
     );
     const field = container.querySelector('input');
@@ -284,5 +291,32 @@ describe('LessonStudio', () => {
 
       expect(shownSign()).toBe('B');
     });
+  });
+  it('offers name spelling only when asked to', () => {
+    renderStudio();
+    expect(screen.queryByRole('heading', { name: 'Eja nama kamu' })).toBeNull();
+  });
+
+  it('turns a typed name into letter buttons that play the sign, and keeps the name out of storage', () => {
+    renderStudio([], true);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nama' }), { target: { value: 'Abc ba' } });
+
+    const first = screen.getByRole('group', { name: 'Kata ABC' });
+    expect(within(first).getAllByRole('button').map((button) => button.textContent)).toEqual(['A', 'B', 'C']);
+    fireEvent.click(within(screen.getByRole('group', { name: 'Kata BA' })).getByRole('button', { name: 'B' }));
+    expect(shownSign()).toBe('B');
+
+    const stored = Object.keys(window.localStorage).map((key) => window.localStorage.getItem(key) ?? '');
+    expect(stored.some((value) => /abc/i.test(value))).toBe(false);
+  });
+
+  it('shows letters the lesson does not teach without a button, and says what was skipped', () => {
+    renderStudio([], true);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nama' }), { target: { value: 'Az2' } });
+
+    const group = screen.getByRole('group', { name: 'Kata AZ' });
+    expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['A']);
+    expect(within(group).getByText('Z')).toBeDefined();
+    expect(screen.getByText(/Angka dan tanda baca dilewati/)).toBeDefined();
   });
 });

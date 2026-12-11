@@ -89,6 +89,7 @@ async function Lesson({ params }: Props) {
         signs={signsForLesson(lessonSigns, words, getSign)}
         words={words}
         nextStep={nextStep}
+        spellName={lesson.kind === 'review'}
       />
       <section aria-labelledby="kuis" className="flex max-w-2xl flex-col gap-2">
         <h2 id="kuis" className="text-xl font-semibold">
