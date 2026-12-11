@@ -1,0 +1,64 @@
+name: Cek video
+
+# U16: a weekly check of every YouTube video in content/. Broken videos (exit 1) become an issue.
+# Videos that could not be checked (exit 2, e.g. network or rate limits) only leave a warning,
+# so a flaky network never files a false report.
+on:
+  schedule:
+    - cron: '0 2 * * 1' # Monday 02:00 UTC, 09:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: check
+        run: |
+          set +e
+          node scripts/check-videos.ts > report.txt 2>&1
+          code=$?
+          set -e
+          cat report.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          case "$code" in
+            0|1|2) ;;
+            *) exit "$code" ;;
+          esac
+      - if: steps.check.outputs.code == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Video rusak dari pemeriksaan mingguan'
+          {
+            echo "Pemeriksaan mingguan menemukan video yang rusak. Run: $RUN_URL"
+            echo
+            echo '```text'
+            cat report.txt
+            echo '```'
+          } > body.md
+          # One open issue collects the reports until someone closes it.
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi
+          exit 1
+      - if: steps.check.outputs.code == '2'
+        run: echo '::warning::Sebagian video tidak bisa dicek. Issue tidak dibuat (U16).'

@@ -1,2 +1,15 @@
 packages:
   - content
+  - web
+
+# Install scripts stay off unless a package is listed here with true. The two below come from the
+# create-next-app 16.5.1 template: both ship prebuilt binaries, so their build scripts are not needed.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - '@playwright/test@1.66.0'
+  - jsdom@31.2.0
+  - playwright-core@1.66.0
+  - playwright@1.66.0

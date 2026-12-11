@@ -66,7 +66,7 @@ export function parseTime(value: string): number | null {
 }
 
 export function parseCutRows(text: string): { rows: CutRow[]; issues: CutIssue[] } {
-  const records = parseCsv(text.replace(/^﻿/, ''));
+  const records = parseCsv(text.replace(/^\uFEFF/, ''));
   const issues: CutIssue[] = [];
   const header = (records[0] ?? []).map((name) => name.trim().toLowerCase());
   const labelColumn = header.findIndex((name) => LABEL_HEADERS.includes(name));
