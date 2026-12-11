@@ -2,6 +2,7 @@
 
 import type { Sign } from '@isyaread/content';
 import { useEffect, useRef, useState } from 'react';
+import { SourceCredit } from '@/components/source-credit';
 import {
   clipOf,
   clipStep,
@@ -15,9 +16,14 @@ import {
 } from '@/features/learn/player/clip';
 import { CLIP_POLL_MS, PLAYBACK_SPEEDS, PLAYER_LOAD_TIMEOUT_MS } from '@/features/learn/player/config';
 import { loadYouTubeApi, type YouTubePlayer } from '@/features/learn/player/youtube-api';
+import { playerShortcut } from '@/features/learn/shortcuts';
 
 type Props = {
   sign: Pick<Sign, 'gloss' | 'video' | 'source'>;
+  /** Off where the page credits the source itself, such as the lesson info card. */
+  showCredit?: boolean;
+  /** R replays and 1 2 3 change speed, from anywhere on the page (brief §9). Only one player per page should set it. */
+  keyboardShortcuts?: boolean;
 };
 
 type Status =
@@ -52,19 +58,23 @@ const PANEL = 'pointer-events-auto absolute inset-0 flex flex-col items-center j
  * Plays one sign as a clip of its YouTube video, with repeat and slow speeds (brief US-03).
  * Nothing loads from YouTube until the visitor presses play (brief §18).
  */
-export function SignPlayer({ sign }: Props) {
+export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false }: Props) {
   const clip = clipOf(sign.video);
   return (
     // The container makes cqw in MEDIA_BOX mean this player's width.
     <div className="@container flex w-full flex-col gap-3">
       {/* One player per video: switching signs within it seeks, and a different video starts over from the preview. */}
-      {clip ? <ClipPlayer key={clip.youtubeId} clip={clip} gloss={sign.gloss} /> : <NoVideo />}
-      <SourceCredit source={sign.source} />
+      {clip ? (
+        <ClipPlayer key={clip.youtubeId} clip={clip} gloss={sign.gloss} keyboardShortcuts={keyboardShortcuts} />
+      ) : (
+        <NoVideo />
+      )}
+      {showCredit && <SourceCredit source={sign.source} />}
     </div>
   );
 }
 
-function ClipPlayer({ clip, gloss }: { clip: Clip; gloss: string }) {
+function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: string; keyboardShortcuts: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [playing, setPlaying] = useState(false);
@@ -207,6 +217,27 @@ function ClipPlayer({ clip, gloss }: { clip: Clip; gloss: string }) {
       else iframe.remove();
     };
   }, [attempt]);
+
+  useEffect(() => {
+    if (!keyboardShortcuts || status.kind !== 'ready') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const shortcut = playerShortcut(event);
+      const player = playerRef.current;
+      if (!shortcut || !player) return;
+      event.preventDefault();
+      if (shortcut.type === 'replay') {
+        player.seekTo(clipRef.current.startSec, true);
+        player.playVideo();
+        return;
+      }
+      // Same rule as the speed buttons, which are disabled for speeds this video does not offer.
+      if (!speeds.includes(shortcut.speed)) return;
+      chosenSpeedRef.current = shortcut.speed;
+      player.setPlaybackRate(shortcut.speed);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [keyboardShortcuts, status.kind, speeds]);
 
   // The preview button disappears once pressed. When the player settles, focus moves to its main action, but only
   // if nothing else took focus in the meantime.
@@ -353,25 +384,6 @@ function NoVideo() {
         <p>{MESSAGES.noVideo}</p>
       </div>
     </div>
-  );
-}
-
-// Credits the video's maker wherever the player appears (brief §4, content rule 6).
-function SourceCredit({ source }: { source: Sign['source'] }) {
-  if (source.title === null && source.channel === null) return null;
-  const title = source.title ?? 'Video';
-  return (
-    <p className="text-sm text-muted">
-      Sumber video:{' '}
-      {source.url === null ? (
-        title
-      ) : (
-        <a href={source.url} className="underline underline-offset-4">
-          {title}
-        </a>
-      )}
-      {source.channel !== null && <> oleh {source.channel}</>}
-    </p>
   );
 }
 

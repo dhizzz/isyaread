@@ -1,0 +1,92 @@
+import { isSignSystem, type Sign } from '@isyaread/content';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { PageContainer } from '@/components/page-container';
+import { SystemBadge } from '@/components/system-badge';
+import { letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
+import { LessonStudio } from '@/features/learn/lesson-studio';
+import { SYSTEM_INFO } from '@/features/learn/systems';
+import { getLesson, getSign, modules, signs } from '@/lib/content';
+
+type Props = { params: Promise<{ system: string; lesson: string }> };
+
+// [system] has no layout to pass its params down, so both segments are generated here (bottom up).
+export function generateStaticParams() {
+  return modules.flatMap((contentModule) =>
+    contentModule.lessons
+      .filter((lesson) => lesson.published)
+      .map((lesson) => ({ system: contentModule.system, lesson: lesson.slug })),
+  );
+}
+
+/** A published lesson of this system, or nothing: unpublished lessons have no page (Q7 default, U25). */
+function findLesson(system: string, slug: string) {
+  const found = getLesson(slug);
+  if (!found || !isSignSystem(system) || found.contentModule.system !== system || !found.lesson.published) return null;
+  return { ...found, system };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { system, lesson } = await params;
+  const found = findLesson(system, lesson);
+  return found ? { title: `${found.lesson.title} · ${SYSTEM_INFO[found.system].name}` } : {};
+}
+
+export default function LessonPage({ params }: Props) {
+  return (
+    <PageContainer wide>
+      {/* params is URL data, read inside Suspense so the prefetched shell is shared by every lesson link (U25). */}
+      <Suspense fallback={<p className="text-muted">Memuat pelajaran…</p>}>
+        <Lesson params={params} />
+      </Suspense>
+    </PageContainer>
+  );
+}
+
+async function Lesson({ params }: Props) {
+  const { system: systemParam, lesson: slug } = await params;
+  const found = findLesson(systemParam, slug);
+  if (!found) notFound();
+  const { contentModule, lesson, system } = found;
+
+  // The validator guarantees every slug a published lesson names exists.
+  const lessonSigns = lesson.signs.map((signSlug) => getSign(signSlug)).filter((sign): sign is Sign => sign !== undefined);
+  const words = spellWords(lesson.words, letterSigns(signs, system));
+
+  return (
+    <>
+      <p>
+        <Link
+          href={`/belajar/${system}`}
+          className="inline-flex min-h-11 items-center rounded-control underline underline-offset-4"
+        >
+          {contentModule.code.toUpperCase()} · {contentModule.title}
+        </Link>
+      </p>
+      <div className="flex max-w-2xl flex-col items-start gap-2">
+        <SystemBadge system={system} />
+        <h1 className="text-3xl font-bold">{lesson.title}</h1>
+      </div>
+      <section aria-labelledby="tujuan" className="flex max-w-2xl flex-col gap-2">
+        <h2 id="tujuan" className="text-xl font-semibold">
+          Tujuan
+        </h2>
+        <ul className="list-disc pl-6">
+          {lesson.objectives.map((objective) => (
+            <li key={objective}>{objective}</li>
+          ))}
+        </ul>
+      </section>
+      <LessonStudio lessonSigns={lessonSigns} signs={signsForLesson(lessonSigns, words, getSign)} words={words} />
+      <section aria-labelledby="kuis" className="flex max-w-2xl flex-col gap-2">
+        <h2 id="kuis" className="text-xl font-semibold">
+          Kuis
+        </h2>
+        {/* The quiz arrives in phase 2; a start button now would lead nowhere (CLAUDE.md rule 3). */}
+        <p>Kuis untuk pelajaran ini belum tersedia. Untuk sekarang, putar ulang tiap isyarat dan coba peragakan sendiri.</p>
+      </section>
+    </>
+  );
+}
