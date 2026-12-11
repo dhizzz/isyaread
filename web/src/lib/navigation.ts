@@ -1,7 +1,7 @@
 export type NavItem = { href: string; label: string };
 
 // Only routes that exist. Belajar, Tentang, and Privasi are placeholder pages until F1-05 and F1-09 fill them (U22).
-// The system switcher (US-01, F1-05) and the login link (F1-08) join the header in their own tickets.
+// The system switcher (US-01) sits next to this nav in the header; the login link joins in F1-08.
 export const MAIN_NAV: readonly NavItem[] = [
   { href: '/belajar', label: 'Belajar' },
   { href: '/tentang', label: 'Tentang' },
