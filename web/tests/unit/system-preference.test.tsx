@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  readSystemPreference,
+  parseSystemPreference,
   saveSystemPreference,
   SYSTEM_PREFERENCE_KEY,
 } from '@/features/learn/system-preference';
@@ -11,13 +11,15 @@ function switcherLink(name: string) {
   return screen.getByRole('navigation', { name: 'Sistem isyarat' }).querySelector(`a[href="/belajar/${name}"]`);
 }
 
-describe('readSystemPreference', () => {
+describe('parseSystemPreference', () => {
   it('reads a stored system and ignores anything else', () => {
-    const storage = (value: string | null) => ({ getItem: () => value });
-    expect(readSystemPreference(storage('sibi'))).toBe('sibi');
-    expect(readSystemPreference(storage('asl'))).toBeNull();
-    expect(readSystemPreference(storage(null))).toBeNull();
-    expect(readSystemPreference(null)).toBeNull();
+    expect(parseSystemPreference('sibi')).toBe('sibi');
+    expect(parseSystemPreference('asl')).toBeNull();
+    expect(parseSystemPreference(null)).toBeNull();
+  });
+
+  it('is stored under the versioned key from Q1', () => {
+    expect(SYSTEM_PREFERENCE_KEY).toBe('isyarat:v1:system');
   });
 });
 

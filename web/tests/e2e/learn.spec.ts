@@ -1,26 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-
-type ModuleFile = {
-  code: string;
-  title: string;
-  order: number;
-  lessons: { slug: string; title: string; published: boolean }[];
-};
-
-// Expectations come from the content files themselves, so the checks stay right when lessons are published.
-function modulesOnDisk(system: string): ModuleFile[] {
-  const folder = new URL(`../../../content/modules/${system}/`, import.meta.url);
-  let files: string[];
-  try {
-    files = readdirSync(folder).filter((name) => name.endsWith('.json'));
-  } catch {
-    return [];
-  }
-  return files
-    .map((name) => JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as ModuleFile)
-    .sort((a, b) => a.order - b.order);
-}
+import { modulesOnDisk } from './content-on-disk';
 
 test.describe('learn', () => {
   test('the learn page offers both systems', async ({ page }) => {

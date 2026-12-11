@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { firstPublishedLesson } from './content-on-disk';
 
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', '/tentang', '/privasi'];
+const LESSONS = ['bisindo', 'sibi'].flatMap((system) => firstPublishedLesson(system)?.path ?? []);
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/tentang', '/privasi'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 // Values from the bg token in globals.css, as the browser reports them.

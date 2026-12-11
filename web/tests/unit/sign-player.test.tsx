@@ -376,4 +376,104 @@ describe('SignPlayer', () => {
 
     expect(screen.queryByText(/Sumber video/)).toBeNull();
   });
+
+  it('leaves the credit out when the page shows the source elsewhere', () => {
+    render(<SignPlayer sign={SIGN_A} showCredit={false} />);
+
+    expect(screen.queryByText(/Sumber video/)).toBeNull();
+  });
+
+  describe('keyboard shortcuts', () => {
+    it('replays with R and asks for the speed on 1, 2, and 3 once the player is ready', async () => {
+      render(<SignPlayer sign={SIGN_A} keyboardShortcuts />);
+      const player = await startReadyPlayer();
+      player.time = 9;
+      player.seekTo.mockClear();
+
+      fireEvent.keyDown(window, { key: 'r' });
+      expect(player.seekTo).toHaveBeenCalledWith(5.5, true);
+      expect(player.playVideo).toHaveBeenCalledTimes(2);
+
+      fireEvent.keyDown(window, { key: '1' });
+      expect(player.setPlaybackRate).toHaveBeenLastCalledWith(0.5);
+      fireEvent.keyDown(window, { key: '3' });
+      expect(player.setPlaybackRate).toHaveBeenLastCalledWith(1);
+    });
+
+    it('skips a speed the video does not offer, like the disabled button', async () => {
+      render(<SignPlayer sign={SIGN_A} keyboardShortcuts />);
+      const player = await startPlayer();
+      player.rates = [1];
+      player.ready();
+
+      fireEvent.keyDown(window, { key: '1' });
+
+      expect(player.setPlaybackRate).not.toHaveBeenCalled();
+    });
+
+    it('replays the sign currently shown after a seek to the next sign', async () => {
+      const { rerender } = render(<SignPlayer sign={SIGN_A} keyboardShortcuts />);
+      const player = await startReadyPlayer();
+      rerender(<SignPlayer sign={SIGN_B} keyboardShortcuts />);
+      player.seekTo.mockClear();
+
+      fireEvent.keyDown(window, { key: 'R' });
+
+      expect(player.seekTo).toHaveBeenCalledWith(12, true);
+    });
+
+    it('does nothing before the player is ready', async () => {
+      render(<SignPlayer sign={SIGN_A} keyboardShortcuts />);
+      const player = await startPlayer();
+
+      fireEvent.keyDown(window, { key: 'r' });
+      fireEvent.keyDown(window, { key: '2' });
+
+      expect(player.seekTo).not.toHaveBeenCalled();
+      expect(player.setPlaybackRate).not.toHaveBeenCalled();
+    });
+
+    it('is off unless the page turns it on', async () => {
+      render(<SignPlayer sign={SIGN_A} />);
+      const player = await startReadyPlayer();
+      player.seekTo.mockClear();
+
+      fireEvent.keyDown(window, { key: 'r' });
+      fireEvent.keyDown(window, { key: '2' });
+
+      expect(player.seekTo).not.toHaveBeenCalled();
+      expect(player.setPlaybackRate).not.toHaveBeenCalled();
+    });
+
+    it('ignores keys typed into a field and browser combinations', async () => {
+      const { container } = render(
+        <>
+          <input aria-label="Cari" />
+          <SignPlayer sign={SIGN_A} keyboardShortcuts />
+        </>,
+      );
+      const player = await startReadyPlayer();
+      player.seekTo.mockClear();
+      const field = container.querySelector('input');
+      if (!field) throw new Error('No input');
+
+      fireEvent.keyDown(field, { key: 'r' });
+      fireEvent.keyDown(window, { key: 'r', metaKey: true });
+      fireEvent.keyDown(window, { key: '1', ctrlKey: true });
+
+      expect(player.seekTo).not.toHaveBeenCalled();
+      expect(player.setPlaybackRate).not.toHaveBeenCalled();
+    });
+
+    it('stops listening once the player is gone', async () => {
+      const { unmount } = render(<SignPlayer sign={SIGN_A} keyboardShortcuts />);
+      const player = await startReadyPlayer();
+      unmount();
+      player.seekTo.mockClear();
+
+      fireEvent.keyDown(window, { key: 'r' });
+
+      expect(player.seekTo).not.toHaveBeenCalled();
+    });
+  });
 });
