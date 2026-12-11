@@ -93,11 +93,16 @@ describe('applyCuts', () => {
     const result = applyCuts(signs, [{ ...row('A', 1, 2), isMotion: true }], target);
     expect(result.issues).toEqual([]);
     expect(result.untouched).toEqual(['B']);
+    expect(result.motionChanges).toEqual(['A: tidak -> ya']);
     const [a, b, sibiA] = result.data as (typeof signs)[number][];
     expect(a).toEqual({ system: 'bisindo', gloss: 'A', isMotion: true, handsUsed: 2, video: { youtubeId: 'vid00000000', startSec: 1, endSec: 2 } });
     expect(b?.video.startSec).toBeNull();
     expect(sibiA?.video.startSec).toBeNull();
     expect(signs[0]?.video.startSec).toBeNull();
+  });
+
+  it('reports no motion change when the CSV agrees with the content', () => {
+    expect(applyCuts(signs, [row('A', 1, 2), row('B', 2, 3, 3)], target).motionChanges).toEqual([]);
   });
 
   it('refuses unknown glosses and signs on another video', () => {

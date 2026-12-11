@@ -61,6 +61,9 @@ for (const warning of overlapWarnings(rows)) console.warn(`Peringatan, tumpang t
 if (applied.untouched.length > 0) {
   console.warn(`Belum punya baris di CSV, tidak diubah: ${applied.untouched.join(' ')}`);
 }
+if (applied.motionChanges.length > 0) {
+  console.warn(`Peringatan, nilai "bergerak" berubah dari isi konten: ${applied.motionChanges.join(', ')}`);
+}
 
 if (values['dry-run']) {
   console.log(`Uji coba: ${rows.length} isyarat valid, ${signFile} tidak diubah.`);

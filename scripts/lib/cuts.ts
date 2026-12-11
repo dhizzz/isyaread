@@ -126,18 +126,25 @@ export function overlapWarnings(rows: readonly CutRow[]): string[] {
 
 type RawSign = Record<string, unknown> & { video?: Record<string, unknown> };
 
+const yesNo = (value: unknown) => (value === true ? 'ya' : value === false ? 'tidak' : String(value));
+
 /**
  * Copies the sign file data with the cut rows applied. Each row must match exactly one sign of the system by gloss,
  * and that sign must already point at the given video, so times marked on one video never land on another.
+ * `motionChanges` lists signs whose isMotion the CSV flips: that value may come from a source other than the
+ * marker (the brief marks J and R as motion), and the marker leaves the box unticked by default.
  */
 export function applyCuts(
   signFileData: unknown,
   rows: readonly CutRow[],
   target: { system: string; youtubeId: string },
-): { data: unknown; issues: string[]; untouched: string[] } {
-  if (!Array.isArray(signFileData)) return { data: signFileData, issues: ['berkas isyarat bukan array JSON'], untouched: [] };
+): { data: unknown; issues: string[]; untouched: string[]; motionChanges: string[] } {
+  if (!Array.isArray(signFileData)) {
+    return { data: signFileData, issues: ['berkas isyarat bukan array JSON'], untouched: [], motionChanges: [] };
+  }
   const data = structuredClone(signFileData) as RawSign[];
   const issues: string[] = [];
+  const motionChanges: string[] = [];
   const updated = new Set<RawSign>();
   for (const row of rows) {
     const matches = data.filter((sign) => sign.system === target.system && sign.gloss === row.label);
@@ -152,6 +159,7 @@ export function applyCuts(
     }
     sign.video = { ...sign.video, startSec: row.startSec, endSec: row.endSec };
     sign.handsUsed = row.handsUsed;
+    if (sign.isMotion !== row.isMotion) motionChanges.push(`${row.label}: ${yesNo(sign.isMotion)} -> ${yesNo(row.isMotion)}`);
     sign.isMotion = row.isMotion;
     if (row.notes === null) delete sign.notes;
     else sign.notes = row.notes;
@@ -160,5 +168,5 @@ export function applyCuts(
   const untouched = data
     .filter((sign) => sign.system === target.system && sign.video?.youtubeId === target.youtubeId && !updated.has(sign))
     .map((sign) => String(sign.gloss));
-  return { data, issues, untouched };
+  return { data, issues, untouched, motionChanges };
 }

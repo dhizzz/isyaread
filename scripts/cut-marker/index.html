@@ -111,6 +111,10 @@ function rowProblems(row, previous) {
   return problems;
 }
 
+function countIncomplete(rows) {
+  return rows.filter((row, index) => rowProblems(row, rows[index - 1]).length > 0).length;
+}
+
 function csvField(value) {
   const text = String(value);
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
@@ -127,10 +131,8 @@ function toCsv(rows) {
 function render() {
   const body = $('rows');
   body.replaceChildren();
-  let incomplete = 0;
   state.rows.forEach((row, index) => {
     const problems = rowProblems(row, state.rows[index - 1]);
-    if (problems.length) incomplete += 1;
     const tr = document.createElement('tr');
     tr.className = [index === state.current ? 'current' : '', problems.length ? 'problem' : ''].join(' ').trim();
     tr.title = problems.join(', ');
@@ -185,6 +187,7 @@ function render() {
     body.append(tr);
   });
   $('csv').value = toCsv(state.rows);
+  const incomplete = countIncomplete(state.rows);
   $('status').textContent = incomplete
     ? `${incomplete} baris belum lengkap atau bermasalah (merah, arahkan kursor untuk alasannya).`
     : `Semua baris lengkap. Unduh CSV, lalu jalankan pnpm import:cuts ~/Downloads/potong-${state.videoId}.csv --video ${state.videoId}`;
@@ -196,8 +199,15 @@ function currentTime() {
   return player && typeof player.getCurrentTime === 'function' ? round1(player.getCurrentTime()) : null;
 }
 
-function markStart() {
+// Before the player is ready there is no time to read; say so instead of dropping the key press silently.
+function readyTime() {
   const time = currentTime();
+  if (time === null) $('status').textContent = 'Pemutar belum siap, tanda tidak tercatat. Tunggu video muncul, atau muat ulang halaman.';
+  return time;
+}
+
+function markStart() {
+  const time = readyTime();
   if (time === null) return;
   state.rows[state.current].start = time;
   save();
@@ -205,7 +215,7 @@ function markStart() {
 }
 
 function markEnd() {
-  const time = currentTime();
+  const time = readyTime();
   if (time === null) return;
   state.rows[state.current].end = time;
   state.current = Math.min(state.current + 1, state.rows.length - 1);
@@ -317,6 +327,8 @@ $('copy').addEventListener('click', async () => {
   }
 });
 $('download').addEventListener('click', () => {
+  const incomplete = countIncomplete(state.rows);
+  if (incomplete > 0 && !confirm(`${incomplete} baris belum lengkap, dan pnpm import:cuts akan menolak CSV ini. Tetap unduh?`)) return;
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([`${$('csv').value}\n`], { type: 'text/csv' }));
   link.download = `potong-${state.videoId}.csv`;
