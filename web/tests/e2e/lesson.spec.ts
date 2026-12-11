@@ -155,6 +155,32 @@ test.describe('lesson page', () => {
     await expect(page.locator('#isyarat-sekarang')).toHaveText(second.gloss);
   });
 
+  test('Sudah paham marks every sign, survives a reload, and shows on the module list', async ({ page }) => {
+    await fakeYouTube(page);
+    await page.goto(lesson.path);
+    const list = page.getByRole('complementary', { name: 'Isyarat di pelajaran ini' });
+    const understood = page.getByRole('button', { name: 'Sudah paham', exact: true });
+    const total = lesson.signs.length;
+
+    for (const sign of lesson.signs) {
+      await list.getByRole('button', { name: sign.gloss, exact: true }).click();
+      await understood.click();
+      await expect(understood).toHaveAttribute('aria-pressed', 'true');
+    }
+    await expect(list.getByText(`${total} dari ${total} sudah paham`)).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('Semua isyarat di pelajaran ini sudah ditandai paham.');
+
+    await page.reload();
+    await expect(understood).toHaveAttribute('aria-pressed', 'true');
+    await expect(list.getByText(`${total} dari ${total} sudah paham`)).toBeVisible();
+    await expect(list.getByRole('button', { name: `${first.gloss}, sudah paham` })).toBeVisible();
+
+    await page.goto('/belajar/bisindo');
+    const card = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: lesson.title, exact: true }) });
+    await expect(card.getByText('Sedang dipelajari')).toBeVisible();
+    await expect(card.getByText(`${total} isyarat · semua sudah paham`)).toBeVisible();
+  });
+
   test('a letter in a spelled word opens its sign', async ({ page }) => {
     test.skip(lesson.words.length === 0, 'the lesson has no spelled words');
     await fakeYouTube(page);

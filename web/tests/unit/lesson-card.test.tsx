@@ -5,7 +5,8 @@ import type { LessonEntry, LessonStatus } from '@/features/learn/catalog';
 import { LessonCard } from '@/features/learn/lesson-card';
 
 function entry(status: LessonStatus, href: string | null, extra: Partial<LessonEntry> = {}): LessonEntry {
-  return { slug: 'fx-1', title: 'Huruf A sampai E', isReview: false, signCount: 5, status, href, ...extra };
+  const signs = ['fx-a', 'fx-b', 'fx-c', 'fx-d', 'fx-e'];
+  return { slug: 'fx-1', title: 'Huruf A sampai E', isReview: false, signs, status, href, ...extra };
 }
 
 describe('LessonCard', () => {
@@ -46,9 +47,18 @@ describe('LessonCard', () => {
   });
 
   it('marks review lessons', () => {
-    render(<LessonCard lesson={entry({ kind: 'open' }, '/x', { isReview: true, signCount: 26 })} />);
+    const signs = Array.from({ length: 26 }, (_, index) => `fx-${index}`);
+    render(<LessonCard lesson={entry({ kind: 'open' }, '/x', { isReview: true, signs })} />);
 
     expect(screen.getByText('26 isyarat · ulasan seluruh modul')).toBeDefined();
+  });
+
+  it('counts the signs marked as understood, and says so once all are', () => {
+    const { rerender } = render(<LessonCard lesson={entry({ kind: 'in_progress' }, '/x')} understood={2} />);
+    expect(screen.getByText('5 isyarat · 2 sudah paham')).toBeDefined();
+
+    rerender(<LessonCard lesson={entry({ kind: 'in_progress' }, '/x')} understood={5} />);
+    expect(screen.getByText('5 isyarat · semua sudah paham')).toBeDefined();
   });
 });
 

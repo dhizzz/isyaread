@@ -40,9 +40,26 @@ function StatusLabel({ kind }: { kind: StatusKind }) {
   );
 }
 
-export function LessonCard({ lesson }: { lesson: LessonEntry }) {
+function understoodText(understood: number, total: number): string | null {
+  if (understood === 0) return null;
+  return understood >= total ? 'semua sudah paham' : `${understood} sudah paham`;
+}
+
+type Props = {
+  lesson: LessonEntry;
+  /** Signs of this lesson marked "Sudah paham" on this device. */
+  understood?: number;
+};
+
+export function LessonCard({ lesson, understood = 0 }: Props) {
   const { status } = lesson;
-  const details = `${lesson.signCount} isyarat${lesson.isReview ? ' · ulasan seluruh modul' : ''}`;
+  const details = [
+    `${lesson.signs.length} isyarat`,
+    lesson.isReview ? 'ulasan seluruh modul' : null,
+    understoodText(understood, lesson.signs.length),
+  ]
+    .filter((part) => part !== null)
+    .join(' · ');
   return (
     <div className="relative flex flex-col gap-1 rounded-card border border-muted/30 bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

@@ -19,7 +19,7 @@ Dicatat 2026-12-04.
 
 | Paket | Versi | Dipakai di | Alasan | Alternatif yang dipertimbangkan |
 | --- | --- | --- | --- | --- |
-| zod | 4.6.7 | `content` | Skema konten, dan nanti input server action (brief bagian 7) | ajv dengan JSON Schema. Ditolak karena web tetap butuh Zod, jadi skemanya akan ada dua |
+| zod | 4.6.7 | `content`, `web` | Skema konten, data progress tamu di `localStorage` (F1-07, U27), dan nanti input server action (brief bagian 7) | ajv dengan JSON Schema. Ditolak karena web tetap butuh Zod, jadi skemanya akan ada dua |
 | typescript | 6.0.3 | akar | Cek tipe dengan `tsc` | TypeScript 7.0.2 (`latest`). Ditolak karena paketnya hanya mengekspor API `unstable/*`, sedangkan typescript-eslint 8.74.0 mensyaratkan `typescript <6.1.0` (dicek 2026-12-04). Dicek ulang 2026-12-11: typescript-eslint 8.75.0 dan eslint-config-next 16.5.1 masih sama (U15) |
 | vitest | 5.1.2 | akar | Uji unit (brief bagian 19) | `node:test`. Ditolak karena brief memilih Vitest untuk seluruh proyek |
 | vite | 8.4.1 | akar | Peer wajib Vitest 5 | Dibiarkan terpasang otomatis sebagai peer. Ditolak karena versinya jadi tidak tercatat di `package.json` |
