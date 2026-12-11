@@ -37,7 +37,7 @@ pnpm test               uji Vitest, semua project (--project scripts|web untuk s
 pnpm typecheck          cek tipe akar dan web (web: next typegen lalu tsc)
 pnpm lint               ESLint akar (scripts/, content/) dan web/
 pnpm dev                server dev web di http://localhost:3000
-pnpm build              build produksi web
+pnpm build              build produksi web (validasi konten dulu; konten rusak menggagalkan build)
 pnpm e2e                Playwright di build produksi (jalankan pnpm build dulu; sekali: pnpm --filter @isyaread/web exec playwright install chromium)
 pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
 pnpm mark:cuts          alat penanda waktu potong di http://127.0.0.1:8787 (video ditanam, tidak diunduh)
