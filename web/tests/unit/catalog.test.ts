@@ -1,6 +1,13 @@
 import type { ContentModule, Lesson } from '@isyaread/content';
 import { describe, expect, it } from 'vitest';
-import { canOpen, lessonHref, lessonStatus, moduleEntries, publishedLessonCount } from '@/features/learn/catalog';
+import {
+  canOpen,
+  lessonHref,
+  lessonStatus,
+  moduleEntries,
+  publishedLessonCount,
+  withProgress,
+} from '@/features/learn/catalog';
 
 function lesson(slug: string, published: boolean, extra: Partial<Lesson> = {}): Lesson {
   return { slug, title: `Pelajaran ${slug}`, kind: 'lesson', objectives: ['Tujuan'], signs: ['s-a', 's-b'], words: [], published, ...extra };
@@ -14,6 +21,25 @@ describe('lessonStatus', () => {
   it('opens every published lesson in phase 1 and marks the rest coming soon (Q7)', () => {
     expect(lessonStatus(lesson('a', true))).toEqual({ kind: 'open' });
     expect(lessonStatus(lesson('b', false))).toEqual({ kind: 'coming_soon' });
+  });
+});
+
+describe('withProgress', () => {
+  const stored = (status: 'in_progress' | 'passed') => ({ status, updatedAt: '2026-12-11T10:00:00.000Z' });
+
+  it('takes the stored status for a lesson that opens', () => {
+    expect(withProgress({ kind: 'open' }, stored('in_progress'))).toEqual({ kind: 'in_progress' });
+    expect(withProgress({ kind: 'open' }, stored('passed'))).toEqual({ kind: 'passed' });
+  });
+
+  it('keeps the base status without progress', () => {
+    expect(withProgress({ kind: 'open' }, undefined)).toEqual({ kind: 'open' });
+  });
+
+  it('never opens a lesson that is coming soon or locked', () => {
+    expect(withProgress({ kind: 'coming_soon' }, stored('in_progress'))).toEqual({ kind: 'coming_soon' });
+    const locked = { kind: 'locked', reason: 'Lulus kuis sebelumnya dulu.' } as const;
+    expect(withProgress(locked, stored('passed'))).toEqual(locked);
   });
 });
 
@@ -33,7 +59,7 @@ describe('moduleEntries', () => {
 
     expect(entry?.comingSoon).toBe(false);
     expect(entry?.lessons.map((item) => item.href)).toEqual([lessonHref('bisindo', 'fx1-1'), null]);
-    expect(entry?.lessons[0]).toMatchObject({ title: 'Pelajaran fx1-1', signCount: 2, isReview: false });
+    expect(entry?.lessons[0]).toMatchObject({ title: 'Pelajaran fx1-1', signs: ['s-a', 's-b'], isReview: false });
   });
 
   it('marks a module with no published lesson as coming soon', () => {

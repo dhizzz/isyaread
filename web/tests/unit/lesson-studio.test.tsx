@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { letterSigns, spellWords } from '@/features/learn/lesson';
 import { LessonStudio } from '@/features/learn/lesson-studio';
 import { CHARACTER_SHORTCUTS_KEY } from '@/features/learn/shortcut-preference';
+import { PROGRESS_KEY } from '@/features/progress/progress-store';
 import { letterSign } from './sign-fixture';
 
 // The player has its own tests; here it only reports which sign it was given and how.
@@ -20,10 +21,20 @@ const C = letterSign('C');
 // Taught in an earlier lesson; only reachable through a spelled word.
 const Z = letterSign('Z', { region: null });
 const LESSON = [A, B, C];
+const NEXT_STEP = { href: '/belajar/bisindo/fx-2', label: 'Lanjut ke Huruf F sampai J' };
 
 function renderStudio(words: string[] = []) {
   const spelled = spellWords(words, letterSigns([A, B, C, Z], 'bisindo'));
-  return render(<LessonStudio lessonSigns={LESSON} signs={[...LESSON, Z]} words={spelled} />);
+  return render(
+    <LessonStudio lessonSlug="fx-1" lessonSigns={LESSON} signs={[...LESSON, Z]} words={spelled} nextStep={NEXT_STEP} />,
+  );
+}
+
+function storedProgress() {
+  return JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? 'null') as {
+    lessons: Record<string, { status: string }>;
+    signs: Record<string, unknown>;
+  } | null;
 }
 
 function shownSign() {
@@ -32,6 +43,10 @@ function shownSign() {
 
 describe('LessonStudio', () => {
   beforeEach(() => playerProps.mockClear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+  });
 
   it('starts on the first sign with its position, player, and info card', () => {
     renderStudio();
@@ -68,7 +83,7 @@ describe('LessonStudio', () => {
     const { container } = render(
       <>
         <input aria-label="Cari" />
-        <LessonStudio lessonSigns={LESSON} signs={LESSON} words={[]} />
+        <LessonStudio lessonSlug="fx-1" lessonSigns={LESSON} signs={LESSON} words={[]} nextStep={NEXT_STEP} />
       </>,
     );
     const field = container.querySelector('input');
@@ -149,8 +164,89 @@ describe('LessonStudio', () => {
     expect(screen.queryByRole('heading', { name: 'Ejaan kata' })).toBeNull();
   });
 
+  describe('Sudah paham', () => {
+    const understoodButton = () => screen.getByRole('button', { name: 'Sudah paham' });
+    const signList = () => screen.getByRole('complementary', { name: 'Isyarat di pelajaran ini' });
+
+    it('puts the lesson in progress as soon as it opens', () => {
+      renderStudio();
+
+      expect(storedProgress()?.lessons['fx-1']?.status).toBe('in_progress');
+    });
+
+    it('marks the shown sign, ticks it in the list, and counts it', () => {
+      renderStudio();
+      expect(understoodButton().getAttribute('aria-pressed')).toBe('false');
+      expect(within(signList()).getByText('0 dari 3 sudah paham')).toBeDefined();
+
+      fireEvent.click(understoodButton());
+
+      expect(understoodButton().getAttribute('aria-pressed')).toBe('true');
+      expect(within(signList()).getByRole('button', { name: 'A, sudah paham' })).toBeDefined();
+      expect(within(signList()).getByText('1 dari 3 sudah paham')).toBeDefined();
+      expect(Object.keys(storedProgress()?.signs ?? {})).toEqual([A.slug]);
+    });
+
+    it('follows the shown sign and keeps marks after the page is opened again', () => {
+      const { unmount } = renderStudio();
+      fireEvent.click(understoodButton());
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      expect(understoodButton().getAttribute('aria-pressed')).toBe('false');
+
+      unmount();
+      renderStudio();
+
+      expect(understoodButton().getAttribute('aria-pressed')).toBe('true');
+      expect(within(signList()).getByText('1 dari 3 sudah paham')).toBeDefined();
+    });
+
+    it('takes a mark back on a second press', () => {
+      renderStudio();
+
+      fireEvent.click(understoodButton());
+      fireEvent.click(understoodButton());
+
+      expect(understoodButton().getAttribute('aria-pressed')).toBe('false');
+      expect(storedProgress()?.signs).toEqual({});
+    });
+
+    it('says the lesson is done once every sign is marked, with the next step', () => {
+      renderStudio();
+      const status = screen.getByRole('status');
+      expect(status.textContent).toBe('');
+
+      for (const gloss of ['A', 'B', 'C']) {
+        fireEvent.click(within(signList()).getByRole('button', { name: gloss }));
+        fireEvent.click(understoodButton());
+      }
+
+      expect(within(status).getByText('Semua isyarat di pelajaran ini sudah ditandai paham.')).toBeDefined();
+      expect(within(status).getByRole('link', { name: NEXT_STEP.label }).getAttribute('href')).toBe(NEXT_STEP.href);
+    });
+
+    it('does not count a letter from an earlier lesson toward this one', () => {
+      renderStudio(['ZA']);
+
+      fireEvent.click(within(screen.getByRole('group', { name: 'Kata ZA' })).getByRole('button', { name: 'Z' }));
+      fireEvent.click(understoodButton());
+
+      expect(within(signList()).getByText('0 dari 3 sudah paham')).toBeDefined();
+    });
+
+    it('says so when the browser refuses to store the mark', () => {
+      renderStudio();
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError');
+      });
+
+      fireEvent.click(understoodButton());
+
+      expect(understoodButton().getAttribute('aria-pressed')).toBe('false');
+      expect(within(screen.getByRole('status')).getByText(/browser ini menolak penyimpanan lokal/)).toBeDefined();
+    });
+  });
+
   describe('character shortcut switch', () => {
-    afterEach(() => window.localStorage.clear());
 
     it('turns R, 1, 2, and 3 off for the player and remembers it on this device', () => {
       const { unmount } = renderStudio();

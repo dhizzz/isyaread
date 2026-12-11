@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { SystemBadge } from '@/components/system-badge';
+import { lessonHref } from '@/features/learn/catalog';
 import { letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
 import { LessonStudio } from '@/features/learn/lesson-studio';
 import { SYSTEM_INFO } from '@/features/learn/systems';
@@ -54,6 +55,12 @@ async function Lesson({ params }: Props) {
   // The validator guarantees every slug a published lesson names exists.
   const lessonSigns = lesson.signs.map((signSlug) => getSign(signSlug)).filter((sign): sign is Sign => sign !== undefined);
   const words = spellWords(lesson.words, letterSigns(signs, system));
+  const moduleName = `${contentModule.code.toUpperCase()} · ${contentModule.title}`;
+  const published = contentModule.lessons.filter((candidate) => candidate.published);
+  const next = published[published.findIndex((candidate) => candidate.slug === lesson.slug) + 1];
+  const nextStep = next
+    ? { href: lessonHref(system, next.slug), label: `Lanjut ke ${next.title}` }
+    : { href: `/belajar/${system}`, label: `Kembali ke daftar pelajaran ${moduleName}` };
 
   return (
     <>
@@ -62,7 +69,7 @@ async function Lesson({ params }: Props) {
           href={`/belajar/${system}`}
           className="inline-flex min-h-11 items-center rounded-control underline underline-offset-4"
         >
-          {contentModule.code.toUpperCase()} · {contentModule.title}
+          {moduleName}
         </Link>
       </p>
       <div className="flex max-w-2xl flex-col items-start gap-2">
@@ -79,7 +86,13 @@ async function Lesson({ params }: Props) {
           ))}
         </ul>
       </section>
-      <LessonStudio lessonSigns={lessonSigns} signs={signsForLesson(lessonSigns, words, getSign)} words={words} />
+      <LessonStudio
+        lessonSlug={lesson.slug}
+        lessonSigns={lessonSigns}
+        signs={signsForLesson(lessonSigns, words, getSign)}
+        words={words}
+        nextStep={nextStep}
+      />
       <section aria-labelledby="kuis" className="flex max-w-2xl flex-col gap-2">
         <h2 id="kuis" className="text-xl font-semibold">
           Kuis

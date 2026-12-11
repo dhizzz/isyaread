@@ -1,4 +1,5 @@
 import type { ContentModule, Lesson, SignSystem } from '@isyaread/content';
+import type { LessonProgress } from '@/features/progress/guest-progress';
 
 export type LessonStatus =
   | { kind: 'open' }
@@ -11,7 +12,8 @@ export type LessonEntry = {
   slug: string;
   title: string;
   isReview: boolean;
-  signCount: number;
+  /** Sign slugs in teaching order. */
+  signs: string[];
   status: LessonStatus;
   /** Null when the lesson cannot be opened yet. */
   href: string | null;
@@ -27,10 +29,16 @@ export type ModuleEntry = {
 
 /**
  * Status before any progress is known. In phase 1 every published lesson is open (Q7 default); locking arrives with
- * quizzes in F2-03, and progress-based statuses with guest progress in F1-07.
+ * quizzes in F2-03. withProgress adds what the visitor has done.
  */
 export function lessonStatus(lesson: Lesson): LessonStatus {
   return lesson.published ? { kind: 'open' } : { kind: 'coming_soon' };
+}
+
+/** An openable lesson takes its stored status; lessons that cannot be opened keep theirs. */
+export function withProgress(status: LessonStatus, progress: LessonProgress | undefined): LessonStatus {
+  if (!progress || !canOpen(status)) return status;
+  return { kind: progress.status };
 }
 
 export function canOpen(status: LessonStatus): boolean {
@@ -50,7 +58,7 @@ export function moduleEntries(modules: readonly ContentModule[]): ModuleEntry[] 
         slug: lesson.slug,
         title: lesson.title,
         isReview: lesson.kind === 'review',
-        signCount: lesson.signs.length,
+        signs: lesson.signs,
         status,
         href: canOpen(status) ? lessonHref(contentModule.system, lesson.slug) : null,
       };

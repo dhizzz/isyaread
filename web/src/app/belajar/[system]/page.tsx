@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { SystemBadge } from '@/components/system-badge';
 import { moduleEntries, type ModuleEntry } from '@/features/learn/catalog';
-import { LessonCard } from '@/features/learn/lesson-card';
+import { LessonCardWithProgress } from '@/features/learn/lesson-card-progress';
 import { RememberSystem } from '@/features/learn/system-switcher';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { getModules } from '@/lib/content';
@@ -73,7 +73,7 @@ function ModuleSection({ entry }: { entry: ModuleEntry }) {
       <ol className="flex flex-col gap-3">
         {entry.lessons.map((lesson) => (
           <li key={lesson.slug}>
-            <LessonCard lesson={lesson} />
+            <LessonCardWithProgress lesson={lesson} />
           </li>
         ))}
       </ol>
