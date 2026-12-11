@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "bisindo-huruf-a",
+    "system": "bisindo",
+    "gloss": "A",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": null,
+    "isMotion": false,
+    "handsUsed": null,
+    "video": { "youtubeId": "fixtureVid0", "startSec": 5, "endSec": 3 },
+    "source": { "title": "Fixture video", "channel": "Fixture channel", "url": "https://example.com/fixture" },
+    "review": { "status": "unreviewed", "reviewer": null, "date": null },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-b",
+    "system": "bisindo",
+    "gloss": "B",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": null,
+    "isMotion": false,
+    "handsUsed": null,
+    "video": { "youtubeId": "fixtureVid0", "startSec": 6, "endSec": 7 },
+    "source": { "title": "Fixture video", "channel": "Fixture channel", "url": "https://example.com/fixture" },
+    "review": { "status": "unreviewed", "reviewer": null, "date": null },
+    "description": null
+  }
+]

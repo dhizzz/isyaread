@@ -1,0 +1,23 @@
+{
+  "name": "isyaread",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "validate:content": "node scripts/validate-content.ts",
+    "check:videos": "node scripts/check-videos.ts",
+    "mark:cuts": "node scripts/serve-cut-marker.ts",
+    "import:cuts": "node scripts/import-cuts.ts",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

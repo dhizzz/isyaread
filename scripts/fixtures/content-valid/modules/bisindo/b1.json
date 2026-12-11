@@ -1,0 +1,16 @@
+{
+  "code": "b1",
+  "system": "bisindo",
+  "title": "Abjad",
+  "order": 1,
+  "lessons": [
+    {
+      "slug": "bisindo-b1-1",
+      "title": "Fixture lesson",
+      "objectives": ["Mengenali huruf fixture"],
+      "signs": ["bisindo-huruf-a", "bisindo-huruf-b", "bisindo-huruf-c"],
+      "words": ["CAB"],
+      "published": true
+    }
+  ]
+}

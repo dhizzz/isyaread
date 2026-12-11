@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Penanda waktu potong</title>
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 1rem; color: #1b1f24; }
+  .layout { display: grid; grid-template-columns: minmax(480px, 640px) 1fr; gap: 1rem; align-items: start; }
+  .controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; }
+  button { font: inherit; padding: .3rem .6rem; }
+  button[aria-pressed="true"] { font-weight: 700; outline: 2px solid #1b1f24; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ccd; padding: .2rem .3rem; text-align: left; }
+  tr.current { background: #fff3c4; }
+  tr.problem td:first-child { color: #b00020; font-weight: 700; }
+  input[type="number"] { width: 6rem; }
+  input.note { width: 100%; box-sizing: border-box; }
+  textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+  .hint { color: #555; }
+  kbd { border: 1px solid #999; border-radius: 3px; padding: 0 .3rem; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>Penanda waktu potong</h1>
+<p class="hint">
+  Klik area di luar video dulu supaya tombol keyboard terbaca. <kbd>Spasi</kbd> putar atau jeda,
+  <kbd>M</kbd> tandai mulai, <kbd>S</kbd> tandai selesai lalu pindah ke baris berikutnya,
+  <kbd>←</kbd> <kbd>→</kbd> mundur atau maju 1 detik, <kbd>↑</kbd> <kbd>↓</kbd> pindah baris,
+  <kbd>P</kbd> putar potongan baris ini. Isian tersimpan otomatis di browser ini.
+</p>
+
+<div class="controls">
+  <label>ID video <input id="video-id" size="12"></label>
+  <button id="load">Muat</button>
+  <span>Kecepatan</span>
+  <span id="rates"></span>
+  <strong id="clock">0:00.0</strong>
+</div>
+
+<div class="layout">
+  <div>
+    <div id="player-slot"></div>
+    <div class="controls">
+      <button id="mark-start">Tandai mulai (M)</button>
+      <button id="mark-end">Tandai selesai (S)</button>
+      <button id="play-row">Putar potongan (P)</button>
+    </div>
+    <details>
+      <summary>Daftar label</summary>
+      <p class="hint">Satu label per baris. Mengubah daftar ini mengosongkan semua isian.</p>
+      <textarea id="labels" rows="6"></textarea>
+      <button id="apply-labels">Pakai daftar</button>
+    </details>
+    <h2>CSV</h2>
+    <p id="status" class="hint" role="status"></p>
+    <textarea id="csv" rows="10" readonly></textarea>
+    <button id="copy">Salin CSV</button>
+    <button id="download">Unduh CSV</button>
+  </div>
+  <table>
+    <thead><tr><th>Label</th><th>Mulai (dtk)</th><th>Selesai (dtk)</th><th>Tangan</th><th>Bergerak</th><th>Catatan</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<script>
+'use strict';
+const DEFAULT_VIDEO = 'YbIIcyWKX9k';
+const DEFAULT_LABELS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const RATES = [0.25, 0.5, 0.75, 1];
+const SEEK_STEP_S = 1;
+
+const $ = (id) => document.getElementById(id);
+let player = null;
+let state = null;
+let segmentEnd = null;
+
+const storageKey = (videoId) => `cut-marker:v1:${videoId}`;
+const round1 = (seconds) => Math.round(seconds * 10) / 10;
+const emptyRow = (label) => ({ label, start: null, end: null, hands: '', motion: false, note: '' });
+
+function formatClock(seconds) {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  return `${minutes}:${((tenths - minutes * 600) / 10).toFixed(1).padStart(4, '0')}`;
+}
+
+function loadState(videoId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey(videoId)));
+    if (saved && Array.isArray(saved.rows)) return saved;
+  } catch {
+    // A corrupt saved state is replaced by a fresh one below.
+  }
+  return { videoId, current: 0, rows: DEFAULT_LABELS.map(emptyRow) };
+}
+
+function save() {
+  localStorage.setItem(storageKey(state.videoId), JSON.stringify(state));
+}
+
+// Problems that make a row unusable as a clip; overlaps with the previous row are allowed but flagged.
+function rowProblems(row, previous) {
+  const problems = [];
+  if (row.start === null || row.end === null) problems.push('waktu belum lengkap');
+  else if (row.end <= row.start) problems.push('selesai harus lebih besar dari mulai');
+  if (previous && previous.end !== null && row.start !== null && row.start < previous.end) problems.push('tumpang tindih dengan baris sebelumnya');
+  if (row.hands === '') problems.push('jumlah tangan belum diisi');
+  return problems;
+}
+
+function countIncomplete(rows) {
+  return rows.filter((row, index) => rowProblems(row, rows[index - 1]).length > 0).length;
+}
+
+function csvField(value) {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function toCsv(rows) {
+  const lines = ['huruf,mulai,selesai,tangan,bergerak,catatan'];
+  for (const row of rows) {
+    lines.push([row.label, row.start ?? '', row.end ?? '', row.hands, row.motion ? 'ya' : 'tidak', row.note].map(csvField).join(','));
+  }
+  return lines.join('\n');
+}
+
+function render() {
+  const body = $('rows');
+  body.replaceChildren();
+  state.rows.forEach((row, index) => {
+    const problems = rowProblems(row, state.rows[index - 1]);
+    const tr = document.createElement('tr');
+    tr.className = [index === state.current ? 'current' : '', problems.length ? 'problem' : ''].join(' ').trim();
+    tr.title = problems.join(', ');
+    // Only move the highlight: a full render would replace the input the user just clicked into.
+    tr.addEventListener('click', () => {
+      if (state.current === index) return;
+      state.current = index;
+      save();
+      body.querySelectorAll('tr').forEach((other, otherIndex) => other.classList.toggle('current', otherIndex === index));
+    });
+
+    const label = document.createElement('td');
+    label.textContent = row.label;
+    tr.append(label);
+
+    for (const field of ['start', 'end']) {
+      const td = document.createElement('td');
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = '0.1';
+      input.min = '0';
+      input.value = row[field] ?? '';
+      input.addEventListener('change', () => { row[field] = input.value === '' ? null : round1(Number(input.value)); save(); render(); });
+      td.append(input);
+      tr.append(td);
+    }
+
+    const handsCell = document.createElement('td');
+    const hands = document.createElement('select');
+    for (const value of ['', '1', '2']) hands.add(new Option(value === '' ? '–' : value, value));
+    hands.value = row.hands;
+    hands.addEventListener('change', () => { row.hands = hands.value; save(); render(); });
+    handsCell.append(hands);
+    tr.append(handsCell);
+
+    const motionCell = document.createElement('td');
+    const motion = document.createElement('input');
+    motion.type = 'checkbox';
+    motion.checked = row.motion;
+    motion.addEventListener('change', () => { row.motion = motion.checked; save(); render(); });
+    motionCell.append(motion);
+    tr.append(motionCell);
+
+    const noteCell = document.createElement('td');
+    const note = document.createElement('input');
+    note.className = 'note';
+    note.value = row.note;
+    note.addEventListener('change', () => { row.note = note.value.trim(); save(); render(); });
+    noteCell.append(note);
+    tr.append(noteCell);
+
+    body.append(tr);
+  });
+  $('csv').value = toCsv(state.rows);
+  const incomplete = countIncomplete(state.rows);
+  $('status').textContent = incomplete
+    ? `${incomplete} baris belum lengkap atau bermasalah (merah, arahkan kursor untuk alasannya).`
+    : `Semua baris lengkap. Unduh CSV, lalu jalankan pnpm import:cuts ~/Downloads/potong-${state.videoId}.csv --video ${state.videoId}`;
+  $('labels').value = state.rows.map((row) => row.label).join('\n');
+  $('video-id').value = state.videoId;
+}
+
+function currentTime() {
+  return player && typeof player.getCurrentTime === 'function' ? round1(player.getCurrentTime()) : null;
+}
+
+// Before the player is ready there is no time to read; say so instead of dropping the key press silently.
+function readyTime() {
+  const time = currentTime();
+  if (time === null) $('status').textContent = 'Pemutar belum siap, tanda tidak tercatat. Tunggu video muncul, atau muat ulang halaman.';
+  return time;
+}
+
+function markStart() {
+  const time = readyTime();
+  if (time === null) return;
+  state.rows[state.current].start = time;
+  save();
+  render();
+}
+
+function markEnd() {
+  const time = readyTime();
+  if (time === null) return;
+  state.rows[state.current].end = time;
+  state.current = Math.min(state.current + 1, state.rows.length - 1);
+  save();
+  render();
+}
+
+function playRow() {
+  const row = state.rows[state.current];
+  if (!player || row.start === null) return;
+  segmentEnd = row.end;
+  player.seekTo(row.start, true);
+  player.playVideo();
+}
+
+function togglePlay() {
+  if (!player) return;
+  if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo();
+  else player.playVideo();
+}
+
+function setRate(rate) {
+  if (!player) return;
+  player.setPlaybackRate(rate);
+}
+
+function renderRates(active) {
+  const holder = $('rates');
+  holder.replaceChildren(...RATES.map((rate) => {
+    const button = document.createElement('button');
+    button.textContent = `${rate}x`;
+    button.setAttribute('aria-pressed', String(rate === active));
+    button.addEventListener('click', () => setRate(rate));
+    return button;
+  }));
+}
+
+function createPlayer(videoId) {
+  if (player) player.destroy();
+  // destroy() removes the player's element, so every player gets a fresh element inside a fixed slot.
+  const element = document.createElement('div');
+  $('player-slot').replaceChildren(element);
+  player = new YT.Player(element, {
+    width: 640,
+    height: 360,
+    videoId,
+    playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+    events: {
+      onReady: () => renderRates(player.getPlaybackRate()),
+      onPlaybackRateChange: (event) => renderRates(event.data),
+      onError: (event) => { $('status').textContent = `Pemutar YouTube galat ${event.data}. Kode 153 berarti header Referer tidak terkirim: buka lewat pnpm mark:cuts, bukan file://.`; },
+    },
+  });
+}
+
+function onKey(event) {
+  if (event.target.closest('input, textarea, select') || event.metaKey || event.ctrlKey || event.altKey) return;
+  const actions = {
+    ' ': togglePlay,
+    m: markStart,
+    s: markEnd,
+    p: playRow,
+    ArrowLeft: () => player && player.seekTo(Math.max(0, player.getCurrentTime() - SEEK_STEP_S), true),
+    ArrowRight: () => player && player.seekTo(player.getCurrentTime() + SEEK_STEP_S, true),
+    ArrowUp: () => { state.current = Math.max(0, state.current - 1); save(); render(); },
+    ArrowDown: () => { state.current = Math.min(state.rows.length - 1, state.current + 1); save(); render(); },
+  };
+  const action = actions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  if (!action) return;
+  event.preventDefault();
+  action();
+}
+
+setInterval(() => {
+  const time = currentTime();
+  if (time === null) return;
+  $('clock').textContent = formatClock(time);
+  if (segmentEnd !== null && time >= segmentEnd) {
+    player.pauseVideo();
+    segmentEnd = null;
+  }
+}, 100);
+
+$('mark-start').addEventListener('click', markStart);
+$('mark-end').addEventListener('click', markEnd);
+$('play-row').addEventListener('click', playRow);
+$('load').addEventListener('click', () => {
+  const videoId = $('video-id').value.trim();
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) { $('status').textContent = 'ID video harus 11 karakter.'; return; }
+  state = loadState(videoId);
+  render();
+  createPlayer(videoId);
+});
+$('apply-labels').addEventListener('click', () => {
+  const labels = $('labels').value.split('\n').map((line) => line.trim()).filter(Boolean);
+  if (!labels.length || !confirm('Semua isian waktu akan dikosongkan. Lanjut?')) return;
+  state.rows = labels.map(emptyRow);
+  state.current = 0;
+  save();
+  render();
+});
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('csv').value);
+    $('status').textContent = 'CSV tersalin.';
+  } catch {
+    $('csv').select();
+    $('status').textContent = 'Tidak bisa menyalin otomatis. Teks CSV sudah dipilih, tekan Cmd+C.';
+  }
+});
+$('download').addEventListener('click', () => {
+  const incomplete = countIncomplete(state.rows);
+  if (incomplete > 0 && !confirm(`${incomplete} baris belum lengkap, dan pnpm import:cuts akan menolak CSV ini. Tetap unduh?`)) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([`${$('csv').value}\n`], { type: 'text/csv' }));
+  link.download = `potong-${state.videoId}.csv`;
+  link.click();
+  // Revoking right away can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  $('status').textContent = `Tersimpan sebagai ${link.download} di folder unduhan.`;
+});
+document.addEventListener('keydown', onKey);
+
+state = loadState(DEFAULT_VIDEO);
+render();
+window.onYouTubeIframeAPIReady = () => createPlayer(state.videoId);
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

@@ -1,0 +1,704 @@
+[
+  {
+    "slug": "bisindo-huruf-a",
+    "system": "bisindo",
+    "gloss": "A",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 5.5,
+      "endSec": 11.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-b",
+    "system": "bisindo",
+    "gloss": "B",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 12,
+      "endSec": 17.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-c",
+    "system": "bisindo",
+    "gloss": "C",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 18,
+      "endSec": 23.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-d",
+    "system": "bisindo",
+    "gloss": "D",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 24,
+      "endSec": 30
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-e",
+    "system": "bisindo",
+    "gloss": "E",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 30.5,
+      "endSec": 36.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-f",
+    "system": "bisindo",
+    "gloss": "F",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 37,
+      "endSec": 42.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-g",
+    "system": "bisindo",
+    "gloss": "G",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 43,
+      "endSec": 49
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-h",
+    "system": "bisindo",
+    "gloss": "H",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 49.5,
+      "endSec": 55.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-i",
+    "system": "bisindo",
+    "gloss": "I",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 56,
+      "endSec": 61.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-j",
+    "system": "bisindo",
+    "gloss": "J",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": true,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 62,
+      "endSec": 68
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-k",
+    "system": "bisindo",
+    "gloss": "K",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 68.5,
+      "endSec": 74.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-l",
+    "system": "bisindo",
+    "gloss": "L",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 75,
+      "endSec": 80.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-m",
+    "system": "bisindo",
+    "gloss": "M",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 81,
+      "endSec": 87
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-n",
+    "system": "bisindo",
+    "gloss": "N",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 87.5,
+      "endSec": 93.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-o",
+    "system": "bisindo",
+    "gloss": "O",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 94,
+      "endSec": 100
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-p",
+    "system": "bisindo",
+    "gloss": "P",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 100.5,
+      "endSec": 106.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-q",
+    "system": "bisindo",
+    "gloss": "Q",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 107,
+      "endSec": 112.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-r",
+    "system": "bisindo",
+    "gloss": "R",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": true,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 113,
+      "endSec": 118.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-s",
+    "system": "bisindo",
+    "gloss": "S",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 119,
+      "endSec": 124.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-t",
+    "system": "bisindo",
+    "gloss": "T",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 125,
+      "endSec": 130.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-u",
+    "system": "bisindo",
+    "gloss": "U",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 131,
+      "endSec": 137
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-v",
+    "system": "bisindo",
+    "gloss": "V",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 137.5,
+      "endSec": 143
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-w",
+    "system": "bisindo",
+    "gloss": "W",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 143.5,
+      "endSec": 149.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-x",
+    "system": "bisindo",
+    "gloss": "X",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 150,
+      "endSec": 155.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-y",
+    "system": "bisindo",
+    "gloss": "Y",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": false,
+    "handsUsed": 2,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 156,
+      "endSec": 162
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  },
+  {
+    "slug": "bisindo-huruf-z",
+    "system": "bisindo",
+    "gloss": "Z",
+    "aliases": [],
+    "type": "letter",
+    "category": "abjad",
+    "region": "Surabaya",
+    "isMotion": true,
+    "handsUsed": 1,
+    "video": {
+      "youtubeId": "YbIIcyWKX9k",
+      "startSec": 162.5,
+      "endSec": 169.5
+    },
+    "source": {
+      "title": "Belajar Bisindo - Abjad A-Z",
+      "channel": "Egy Arganatha",
+      "url": "https://www.youtube.com/watch?v=YbIIcyWKX9k"
+    },
+    "review": {
+      "status": "unreviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "description": null
+  }
+]
