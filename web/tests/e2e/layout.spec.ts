@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { publishedLessonPaths } from './content-on-disk';
 
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/tentang', '/privasi', '/masuk'];
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', '/tentang', '/privasi', '/masuk'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 // Values from the bg token in globals.css, as the browser reports them.
@@ -26,14 +26,15 @@ test.describe('keyboard', () => {
 
   test('header links come next in reading order and show a focus outline', async ({ page }) => {
     await page.goto('/');
+    const expected = ['Lewati ke konten utama', 'isyaread', 'Belajar', 'Kamus', 'Tentang', 'BISINDO', 'SIBI'];
     const order: string[] = [];
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < expected.length; i += 1) {
       await page.keyboard.press('Tab');
       order.push(await focusedText(page));
       const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
       expect(outline, `outline on "${order.at(-1)}"`).not.toBe('none');
     }
-    expect(order).toEqual(['Lewati ke konten utama', 'isyaread', 'Belajar', 'Tentang', 'BISINDO', 'SIBI']);
+    expect(order).toEqual(expected);
   });
 
   test('Enter on a nav link opens the page and marks it as current', async ({ page }) => {

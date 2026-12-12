@@ -5,11 +5,15 @@ import {
   dictionaryHref,
   EMPTY_QUERY,
   filterOptions,
+  glossInitial,
+  groupByInitial,
+  hasFilters,
   normalizeText,
   parseDictionaryQuery,
   searchDictionary,
   toDictionaryEntry,
   type DictionaryEntry,
+  type DictionaryQuery,
 } from '@/features/dictionary/search';
 import { signs } from '@/lib/content';
 
@@ -132,5 +136,20 @@ describe('helpers', () => {
     const index = signs.map(toDictionaryEntry);
     expect(index).toHaveLength(signs.length);
     expect(searchDictionary(index, { ...EMPTY_QUERY, q: 'a' })[0]?.slug).toBe('bisindo-huruf-a');
+  });
+
+  it('groups the alphabet list by initial, accents dropped, with digits and others last', () => {
+    expect(glossInitial('Élang')).toBe('E');
+    expect(glossInitial('10')).toBe('#');
+    const groups = groupByInitial([entry('10'), entry('bola'), entry('apel'), entry('Ayam'), entry('élang')]);
+    expect(groups.map((group) => group.initial)).toEqual(['A', 'B', 'E', '#']);
+    expect(groups[0]?.entries.map((grouped) => grouped.gloss)).toEqual(['apel', 'Ayam']);
+  });
+
+  it('tells whether any filter is set', () => {
+    expect(hasFilters(EMPTY_QUERY)).toBe(false);
+    const textOnly: DictionaryQuery = { ...EMPTY_QUERY, q: 'makan' };
+    expect(hasFilters(textOnly)).toBe(false);
+    expect(hasFilters({ ...EMPTY_QUERY, region: 'Surabaya' })).toBe(true);
   });
 });
