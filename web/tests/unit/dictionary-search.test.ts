@@ -79,10 +79,14 @@ describe('searchDictionary', () => {
 
   it('searches several thousand entries well within the 200 ms budget (G3)', () => {
     const many = Array.from({ length: 5000 }, (_, i) => entry(`kata${i}`, { slug: `bisindo-kata-${i}`, aliases: [`sinonim${i}`] }));
-    const started = performance.now();
-    for (const q of ['k', 'ka', 'kat', 'kata', 'kata1', 'sinonim42']) searchDictionary(many, { ...EMPTY_QUERY, q });
-    // Six keystrokes in one go; one keystroke must stay far under 200 ms even on a slow device.
-    expect(performance.now() - started).toBeLessThan(200);
+    searchDictionary(many, { ...EMPTY_QUERY, q: 'warm-up' });
+    // Brief §12's budget is per keystroke, so each one is timed on its own and the slowest must fit.
+    const timings = ['k', 'ka', 'kat', 'kata', 'kata1', 'sinonim42'].map((q) => {
+      const started = performance.now();
+      searchDictionary(many, { ...EMPTY_QUERY, q });
+      return performance.now() - started;
+    });
+    expect(Math.max(...timings)).toBeLessThan(200);
   });
 });
 

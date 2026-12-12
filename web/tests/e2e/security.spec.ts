@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { firstPublishedLesson, publishedLessonPaths } from './content-on-disk';
+import { firstPublishedLesson, publishedLessonPaths, signsOnDisk } from './content-on-disk';
 import { EMBED_HOST, fakeYouTube } from './fake-youtube';
 
 const lesson = firstPublishedLesson('bisindo');
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', '/tentang', '/privasi', '/masuk'];
+const SIGN_PAGES = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).slice(0, 1).map((sign) => `/kamus/${system}/${sign.slug}`));
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/tentang', '/privasi', '/masuk'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 /** Collects every CSP violation the page reports, from before its first script runs. */
