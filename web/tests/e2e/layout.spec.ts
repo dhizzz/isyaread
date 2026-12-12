@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { publishedLessonPaths } from './content-on-disk';
 
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/tentang', '/privasi', '/masuk'];
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, ...LESSONS.slice(0, 1).map((path) => `${path}/kuis`), '/tentang', '/privasi', '/masuk'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 // Values from the bg token in globals.css, as the browser reports them.

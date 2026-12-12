@@ -79,3 +79,34 @@ export function supportedSpeeds(available: readonly number[]): number[] {
 export function formatSpeed(speed: number): string {
   return `${String(speed).replace('.', ',')}x`;
 }
+
+export type SequenceStep = { kind: 'continue' } | { kind: 'seek'; index: number } | { kind: 'stop' };
+
+/**
+ * What to do at a playing position when several clips of one video play in order, as in a fingerspelled word (brief
+ * §12, fingerspell). The end of a clip moves on to the next one; after the last, the word starts over when auto
+ * repeat is on. A single clip behaves exactly like clipStep.
+ */
+export function sequenceStep(currentSec: number, clips: readonly Clip[], index: number, autoRepeat: boolean): SequenceStep {
+  const clip = clips[index];
+  if (!clip || currentSec < clip.endSec) return { kind: 'continue' };
+  if (index + 1 < clips.length) return { kind: 'seek', index: index + 1 };
+  return autoRepeat ? { kind: 'seek', index: 0 } : { kind: 'stop' };
+}
+
+/**
+ * True once the position lies inside a clip. After a seek the player can still report the old time for a moment; if
+ * that old time is past the new clip's end (the next letter sits earlier in the video), acting on it would skip the
+ * letter, so steps wait until the position has arrived.
+ */
+export function insideClip(currentSec: number, clip: Clip): boolean {
+  return currentSec >= clip.startSec - CLIP_START_TOLERANCE_SEC && currentSec < clip.endSec;
+}
+
+/** Clips of several signs, or null unless every one has a cut of the same video, which is what one player can step through. */
+export function sequenceOf(videos: readonly Sign['video'][]): Clip[] | null {
+  const clips = videos.map(clipOf);
+  if (clips.length === 0 || clips.some((clip) => clip === null)) return null;
+  const playable = clips as Clip[];
+  return playable.every((clip) => clip.youtubeId === playable[0]!.youtubeId) ? playable : null;
+}

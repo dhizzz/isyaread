@@ -4,9 +4,10 @@ export const API_URL = 'https://www.youtube.com/iframe_api';
 export const EMBED_HOST = 'www.youtube-nocookie.com';
 
 // Stands in for the IFrame Player API so the run needs no network and every player call can be checked.
-// The video never advances; each call is recorded in window.__ytCalls.
+// The video never advances on its own; setVideoTime moves it. Each call is recorded in window.__ytCalls.
 const FAKE_API = `(() => {
   const calls = (window.__ytCalls = []);
+  const players = (window.__ytPlayers = []);
   class Player {
     constructor(element, options) {
       this.element = element;
@@ -14,6 +15,7 @@ const FAKE_API = `(() => {
       this.time = 0;
       this.rate = 1;
       calls.push(['new']);
+      players.push(this);
       setTimeout(() => this.events.onReady && this.events.onReady({ target: this }), 0);
     }
     playVideo() { calls.push(['playVideo']); this.events.onStateChange && this.events.onStateChange({ target: this, data: 1 }); }
@@ -60,4 +62,11 @@ export async function takeCalls(page: Page): Promise<Call[]> {
     const calls = (window as unknown as { __ytCalls: Call[] }).__ytCalls;
     return calls.splice(0, calls.length);
   });
+}
+
+/** Moves every fake player to a position, as if the video had played up to it. */
+export async function setVideoTime(page: Page, seconds: number): Promise<void> {
+  await page.evaluate((value) => {
+    for (const player of (window as unknown as { __ytPlayers: { time: number }[] }).__ytPlayers) player.time = value;
+  }, seconds);
 }

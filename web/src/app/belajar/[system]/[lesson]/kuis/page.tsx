@@ -1,0 +1,67 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { PageContainer } from '@/components/page-container';
+import { SystemBadge } from '@/components/system-badge';
+import { lessonHref } from '@/features/learn/catalog';
+import { lessonPage } from '@/features/learn/lesson';
+import { SYSTEM_INFO } from '@/features/learn/systems';
+import { quizData } from '@/features/quiz/quiz-data';
+import { QuizRunner } from '@/features/quiz/quiz-runner';
+import { getLesson, modules, signs } from '@/lib/content';
+
+type Props = { params: Promise<{ system: string; lesson: string }> };
+
+// Same addresses as the lesson pages: every published lesson has a quiz.
+export function generateStaticParams() {
+  return modules.flatMap((contentModule) =>
+    contentModule.lessons
+      .filter((lesson) => lesson.published)
+      .map((lesson) => ({ system: contentModule.system, lesson: lesson.slug })),
+  );
+}
+
+function findLesson(system: string, slug: string) {
+  return lessonPage(getLesson(slug), system);
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { system, lesson } = await params;
+  const found = findLesson(system, lesson);
+  return found ? { title: `Kuis ${found.lesson.title} · ${SYSTEM_INFO[found.system].name}` } : {};
+}
+
+export default function QuizPage({ params }: Props) {
+  return (
+    <PageContainer wide>
+      {/* params is URL data, read inside Suspense so the prefetched shell is shared by every quiz link (U25). */}
+      <Suspense fallback={<p className="text-muted">Memuat kuis…</p>}>
+        <Quiz params={params} />
+      </Suspense>
+    </PageContainer>
+  );
+}
+
+async function Quiz({ params }: Props) {
+  const { system: systemParam, lesson: slug } = await params;
+  const found = findLesson(systemParam, slug);
+  if (!found) notFound();
+  const { contentModule, lesson, system } = found;
+  const href = lessonHref(system, lesson.slug);
+
+  return (
+    <>
+      <p>
+        <Link href={href} className="inline-flex min-h-11 items-center rounded-control underline underline-offset-4">
+          {lesson.title}
+        </Link>
+      </p>
+      <div className="flex max-w-2xl flex-col items-start gap-2">
+        <SystemBadge system={system} />
+        <h1 className="text-3xl font-bold">Kuis {lesson.title}</h1>
+      </div>
+      <QuizRunner {...quizData(contentModule, signs)} lessonSlug={lesson.slug} lessonHref={href} />
+    </>
+  );
+}
