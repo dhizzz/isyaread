@@ -20,7 +20,8 @@ Spesifikasi lengkap ada di docs/BRIEF.md. Keputusan baru dicatat di docs/DECISIO
 4. Rahasia hanya di variabel lingkungan. Jangan minta nilai kunci ditulis di chat.
 5. Cek dokumentasi resmi versi yang terpasang sebelum memakai sebuah API.
 6. Setiap dependensi baru harus disertai alasan.
-7. Jangan lanjut fase kalau gerbang fase belum lolos.
+7. Jangan lanjut fase kalau gerbang fase belum lolos, kecuali Yudhis menyetujui
+   pengecualian yang tercatat di docs/DECISIONS.md (D18).
 
 ## Stack
 Next.js 16 (App Router), TypeScript strict, Tailwind, Zod, Supabase
