@@ -54,26 +54,28 @@ test.describe('dictionary', () => {
 
   test('results show within 200 ms of a keystroke (brief §12)', async ({ page }) => {
     await openDictionary(page);
-    // Measured inside the page, from the input event to the result list being in the document, so Playwright's own
-    // round trips are not counted.
-    const elapsed = await page.evaluate(async (text) => {
-      const input = document.querySelector<HTMLInputElement>('input[type="search"]')!;
-      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      const shown = new Promise<number>((resolve) => {
-        const observer = new MutationObserver(() => {
-          if (document.getElementById('hasil')) {
-            observer.disconnect();
-            resolve(performance.now());
-          }
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
+    // Timed inside the page, from the real keystroke's input event to the result list being in the document, so
+    // Playwright's own round trips are not counted.
+    await page.evaluate(() => {
+      const timing = { typed: 0, shown: 0 };
+      (window as unknown as { __timing: typeof timing }).__timing = timing;
+      document.querySelector('input[type="search"]')?.addEventListener('input', () => {
+        timing.typed ||= performance.now();
       });
-      const start = performance.now();
-      setValue.call(input, text);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      return (await shown) - start;
-    }, FIRST!.gloss);
-    expect(elapsed).toBeLessThan(200);
+      const observer = new MutationObserver(() => {
+        if (document.getElementById('hasil')) {
+          timing.shown = performance.now();
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    await searchBox(page).pressSequentially(FIRST!.gloss.charAt(0));
+    await expect(page.getByRole('region', { name: 'Hasil pencarian' })).toBeVisible();
+
+    const { typed, shown } = await page.evaluate(() => (window as unknown as { __timing: { typed: number; shown: number } }).__timing);
+    expect(typed, 'the keystroke reached the search box').toBeGreaterThan(0);
+    expect(shown - typed).toBeLessThan(200);
   });
 
   test('the search and filters are kept in the address and survive a reload', async ({ page }) => {
