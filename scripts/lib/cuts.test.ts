@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyCuts, overlapWarnings, parseCsv, parseCutRows, parseTime, type CutRow } from './cuts.ts';
+import { applyCuts, newSignSlug, overlapWarnings, parseCsv, parseCutRows, parseTime, type CutRow, type NewSignDefaults } from './cuts.ts';
 
 const HEADER = 'huruf,mulai,selesai,tangan,bergerak,catatan';
 
@@ -111,5 +111,69 @@ describe('applyCuts', () => {
       'baris 5: tidak ada isyarat bisindo bergloss "Z"',
       'baris 6: isyarat "C" memakai video other000000, bukan vid00000000',
     ]);
+  });
+});
+
+describe('newSignSlug', () => {
+  it('builds lowercase ASCII slugs with dashes', () => {
+    expect(newSignSlug('bisindo', 'phrase', 'Terima kasih')).toBe('bisindo-terima-kasih');
+    expect(newSignSlug('bisindo', 'word', '  Ibu/Mama ')).toBe('bisindo-ibu-mama');
+    expect(newSignSlug('bisindo', 'word', 'café')).toBe('bisindo-cafe');
+  });
+
+  it('puts numbers under an angka segment', () => {
+    expect(newSignSlug('bisindo', 'number', '10')).toBe('bisindo-angka-10');
+  });
+
+  it('returns null when nothing usable is left', () => {
+    expect(newSignSlug('bisindo', 'word', '?!')).toBeNull();
+  });
+});
+
+describe('applyCuts with create', () => {
+  const existing = [
+    { slug: 'bisindo-ayah', system: 'bisindo', gloss: 'ayah', isMotion: false, handsUsed: 1, video: { youtubeId: 'vid00000000', startSec: 1, endSec: 2 } },
+  ];
+  const target = { system: 'bisindo', youtubeId: 'vid00000000' };
+  const create: NewSignDefaults = { type: 'word', category: 'keluarga', source: { title: 'Judul video', channel: 'Kanal' } };
+
+  it('creates a full unreviewed entry for an unknown gloss and still updates known ones', () => {
+    const result = applyCuts(existing, [{ ...row('ibu', 3, 4.5, 3), isMotion: true, notes: 'cek ujung' }, row('ayah', 5, 6, 4)], target, create);
+    expect(result.issues).toEqual([]);
+    expect(result.created).toEqual(['bisindo-ibu']);
+    const data = result.data as Record<string, unknown>[];
+    expect(data).toHaveLength(2);
+    expect(data[0]?.video).toEqual({ youtubeId: 'vid00000000', startSec: 5, endSec: 6 });
+    expect(data[1]).toEqual({
+      slug: 'bisindo-ibu',
+      system: 'bisindo',
+      gloss: 'ibu',
+      aliases: [],
+      type: 'word',
+      category: 'keluarga',
+      region: null,
+      isMotion: true,
+      handsUsed: 2,
+      video: { youtubeId: 'vid00000000', startSec: 3, endSec: 4.5 },
+      source: { title: 'Judul video', channel: 'Kanal', url: 'https://www.youtube.com/watch?v=vid00000000' },
+      review: { status: 'unreviewed', reviewer: null, date: null },
+      description: null,
+      notes: 'cek ujung',
+    });
+    expect(existing).toHaveLength(1);
+  });
+
+  it('refuses a gloss whose slug is taken or cannot be built', () => {
+    const taken = [{ slug: 'bisindo-ibu', system: 'bisindo', gloss: 'Ibu', video: { youtubeId: 'vid00000000' } }];
+    const result = applyCuts(taken, [row('ibu', 1, 2, 5), row('?!', 3, 4, 6)], target, create);
+    expect(result.created).toEqual([]);
+    expect(result.issues).toEqual([
+      'baris 5: slug bisindo-ibu untuk "ibu" sudah dipakai isyarat lain',
+      'baris 6: "?!" tidak bisa dijadikan slug',
+    ]);
+  });
+
+  it('still refuses unknown glosses without create', () => {
+    expect(applyCuts(existing, [row('ibu', 1, 2, 7)], target).issues).toEqual(['baris 7: tidak ada isyarat bisindo bergloss "ibu"']);
   });
 });

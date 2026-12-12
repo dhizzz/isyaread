@@ -42,6 +42,7 @@ pnpm e2e                Playwright di build produksi (jalankan pnpm build dulu; 
 pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
 pnpm mark:cuts          alat penanda waktu potong di http://127.0.0.1:8787 (video ditanam, tidak diunduh)
 pnpm import:cuts <csv> --video <ID>   masukkan CSV hasil penanda ke content/, divalidasi dulu (--dry-run)
+                        isyarat baru (kata, angka, frasa): tambah --create --type word|number|phrase --category <slug>
 
 Pipeline Python, dijalankan dari ml/:
 uv venv --managed-python                buat lingkungan Python 3.12 (sekali)
