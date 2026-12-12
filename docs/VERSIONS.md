@@ -14,7 +14,7 @@ Dicatat 2026-12-04.
 | git | 2.55.0 |
 | uv | 0.13.5 (Homebrew) |
 | Python untuk `ml/` | 3.12.15 yang dikelola uv, bukan 3.12.14 dari Homebrew. Versi minor dikunci di `ml/.python-version` (D13) |
-| Supabase CLI | Belum dipasang. Dipasang Yudhis lewat Homebrew (`supabase/tap/supabase`) untuk menjalankan migrasi (U32). Versinya dicatat setelah terpasang |
+| Supabase CLI | 3.6.0 (Homebrew, `supabase/tap/supabase`), dipasang Yudhis 2026-12-12 untuk menjalankan migrasi (U32) |
 
 ## Paket Node
 
