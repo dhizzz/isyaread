@@ -24,7 +24,7 @@
         "BEDA",
         "CABE"
       ],
-      "published": false
+      "published": true
     },
     {
       "slug": "bisindo-b1-2",
@@ -46,7 +46,7 @@
         "GAJAH",
         "DADA"
       ],
-      "published": false
+      "published": true
     },
     {
       "slug": "bisindo-b1-3",
@@ -68,7 +68,7 @@
         "LEMON",
         "BOLA"
       ],
-      "published": false
+      "published": true
     },
     {
       "slug": "bisindo-b1-4",
@@ -90,7 +90,7 @@
         "RASA",
         "SAPI"
       ],
-      "published": false
+      "published": true
     },
     {
       "slug": "bisindo-b1-5",
@@ -113,7 +113,7 @@
         "ZEBRA",
         "VAKSIN"
       ],
-      "published": false
+      "published": true
     },
     {
       "slug": "bisindo-b1-ulasan",
@@ -151,8 +151,13 @@
         "bisindo-huruf-y",
         "bisindo-huruf-z"
       ],
-      "words": [],
-      "published": false
+      "words": [
+        "JAKARTA",
+        "SURABAYA",
+        "BANDUNG",
+        "MEDAN"
+      ],
+      "published": true
     }
   ]
 }

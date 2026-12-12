@@ -66,7 +66,7 @@ export function parseTime(value: string): number | null {
 }
 
 export function parseCutRows(text: string): { rows: CutRow[]; issues: CutIssue[] } {
-  const records = parseCsv(text.replace(/^﻿/, ''));
+  const records = parseCsv(text.replace(/^\uFEFF/, ''));
   const issues: CutIssue[] = [];
   const header = (records[0] ?? []).map((name) => name.trim().toLowerCase());
   const labelColumn = header.findIndex((name) => LABEL_HEADERS.includes(name));
@@ -126,6 +126,55 @@ export function overlapWarnings(rows: readonly CutRow[]): string[] {
 
 type RawSign = Record<string, unknown> & { video?: Record<string, unknown> };
 
+export const NEW_SIGN_TYPES = ['word', 'number', 'phrase'] as const;
+export type NewSignType = (typeof NEW_SIGN_TYPES)[number];
+
+/** What a row with an unknown gloss becomes when import:cuts runs with --create. */
+export type NewSignDefaults = {
+  type: NewSignType;
+  category: string;
+  /** From the video's oEmbed data, so the credit names the real title and channel. */
+  source: { title: string; channel: string };
+};
+
+/**
+ * Slug for a new sign: system, an "angka" segment for numbers (so "10" does not read as an ID), then the gloss in
+ * lowercase ASCII with dashes. "Terima kasih" becomes bisindo-terima-kasih. Null when nothing usable is left.
+ */
+export function newSignSlug(system: string, type: NewSignType, gloss: string): string | null {
+  const words = gloss
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (words === '') return null;
+  return [system, ...(type === 'number' ? ['angka'] : []), words].join('-');
+}
+
+/**
+ * A full entry for a gloss the content does not have yet. Everything the marker did not record stays empty or
+ * unreviewed: no region (the page shows "daerah tidak diketahui"), no aliases, and no description (brief §4 rule 5).
+ */
+function newSign(row: CutRow, slug: string, target: { system: string; youtubeId: string }, create: NewSignDefaults): RawSign {
+  return {
+    slug,
+    system: target.system,
+    gloss: row.label,
+    aliases: [],
+    type: create.type,
+    category: create.category,
+    region: null,
+    isMotion: row.isMotion,
+    handsUsed: row.handsUsed,
+    video: { youtubeId: target.youtubeId, startSec: row.startSec, endSec: row.endSec },
+    source: { ...create.source, url: `https://www.youtube.com/watch?v=${target.youtubeId}` },
+    review: { status: 'unreviewed', reviewer: null, date: null },
+    description: null,
+    ...(row.notes === null ? {} : { notes: row.notes }),
+  };
+}
+
 const yesNo = (value: unknown) => (value === true ? 'ya' : value === false ? 'tidak' : String(value));
 
 /**
@@ -133,21 +182,38 @@ const yesNo = (value: unknown) => (value === true ? 'ya' : value === false ? 'ti
  * and that sign must already point at the given video, so times marked on one video never land on another.
  * `motionChanges` lists signs whose isMotion the CSV flips: that value may come from a source other than the
  * marker (the brief marks J and R as motion), and the marker leaves the box unticked by default.
+ * With `create`, a row whose gloss the system does not have yet becomes a new entry instead of an issue.
  */
 export function applyCuts(
   signFileData: unknown,
   rows: readonly CutRow[],
   target: { system: string; youtubeId: string },
-): { data: unknown; issues: string[]; untouched: string[]; motionChanges: string[] } {
+  create?: NewSignDefaults,
+): { data: unknown; issues: string[]; untouched: string[]; motionChanges: string[]; created: string[] } {
   if (!Array.isArray(signFileData)) {
-    return { data: signFileData, issues: ['berkas isyarat bukan array JSON'], untouched: [], motionChanges: [] };
+    return { data: signFileData, issues: ['berkas isyarat bukan array JSON'], untouched: [], motionChanges: [], created: [] };
   }
   const data = structuredClone(signFileData) as RawSign[];
   const issues: string[] = [];
   const motionChanges: string[] = [];
   const updated = new Set<RawSign>();
+  const created: string[] = [];
   for (const row of rows) {
     const matches = data.filter((sign) => sign.system === target.system && sign.gloss === row.label);
+    if (matches.length === 0 && create !== undefined) {
+      const slug = newSignSlug(target.system, create.type, row.label);
+      if (slug === null) {
+        issues.push(`baris ${row.line}: "${row.label}" tidak bisa dijadikan slug`);
+      } else if (data.some((sign) => sign.slug === slug)) {
+        issues.push(`baris ${row.line}: slug ${slug} untuk "${row.label}" sudah dipakai isyarat lain`);
+      } else {
+        const sign = newSign(row, slug, target, create);
+        data.push(sign);
+        updated.add(sign);
+        created.push(slug);
+      }
+      continue;
+    }
     if (matches.length !== 1) {
       issues.push(`baris ${row.line}: ${matches.length === 0 ? 'tidak ada' : 'lebih dari satu'} isyarat ${target.system} bergloss "${row.label}"`);
       continue;
@@ -168,5 +234,5 @@ export function applyCuts(
   const untouched = data
     .filter((sign) => sign.system === target.system && sign.video?.youtubeId === target.youtubeId && !updated.has(sign))
     .map((sign) => String(sign.gloss));
-  return { data, issues, untouched, motionChanges };
+  return { data, issues, untouched, motionChanges, created };
 }

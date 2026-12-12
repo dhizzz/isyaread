@@ -77,3 +77,11 @@ Teks hukum lengkap: <https://creativecommons.org/licenses/by/4.0/legalcode>
 | Berkas | Pembuat | Lisensi | Sumber |
 | --- | --- | --- | --- |
 | `hand_landmarker.task` (float16, versi 1) | Google, MediaPipe | Apache-2.0 menurut [model card Hugging Face](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full) | Lihat [VERSIONS.md](VERSIONS.md#model) |
+
+## Font
+
+| Font | Pembuat | Lisensi | Sumber |
+| --- | --- | --- | --- |
+| Plus Jakarta Sans | Tokotype. "Copyright 2020 The Plus Jakarta Sans Project Authors" | SIL Open Font License 1.1 (OFL) | [Google Fonts `ofl/plusjakartasans`](https://github.com/google/fonts/tree/main/ofl/plusjakartasans) (`METADATA.pb` dan `OFL.txt`, dicek 2026-12-11). Proyek asli: <https://github.com/tokotype/PlusJakartaSans> |
+
+Font diambil lewat `next/font/google` saat build dan disajikan dari domain situs ini, jadi browser pengunjung tidak menghubungi Google.
