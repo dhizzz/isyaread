@@ -11,6 +11,7 @@ import { SignComparison } from '@/features/dictionary/sign-comparison';
 import { SignInfo } from '@/features/learn/sign-info';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { getModules, getSign, signs } from '@/lib/content';
+import { pageMetadata } from '@/lib/site';
 
 type Props = { params: Promise<{ system: string; sign: string }> };
 
@@ -30,10 +31,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sign = findSign(system, slug);
   if (!sign) return {};
   const name = SYSTEM_INFO[sign.system].name;
-  return {
+  return pageMetadata({
     title: `${sign.gloss} · ${name}`,
     description: `Isyarat ${name} untuk "${sign.gloss}", dengan video, sumber, dan status tinjauan.`,
-  };
+    path: entryHref(sign),
+    image: { url: `${entryHref(sign)}/opengraph-image`, alt: `Kartu ${name} bertuliskan "${sign.gloss}"` },
+  });
 }
 
 export default function SignPage({ params }: Props) {

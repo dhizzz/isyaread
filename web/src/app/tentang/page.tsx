@@ -6,8 +6,13 @@ import { COMPARISON, CONTEXT, type Cell } from '@/features/about/comparison';
 import { DATASET_CHANGES, DATASET_LICENSE, DATASETS, OTHER_CREDITS, videoCredits } from '@/features/about/credits';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { signs } from '@/lib/content';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Tentang' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Tentang',
+  description: 'Tentang isyaread: perbedaan BISINDO dan SIBI, serta kredit untuk setiap video dan dataset yang dipakai.',
+  path: '/tentang',
+});
 
 const LINK = 'underline underline-offset-4';
 const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });

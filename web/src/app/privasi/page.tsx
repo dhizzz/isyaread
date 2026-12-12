@@ -5,8 +5,13 @@ import { CHARACTER_SHORTCUTS_KEY } from '@/features/learn/shortcut-preference';
 import { SYSTEM_PREFERENCE_KEY } from '@/features/learn/system-preference';
 import { ClearLocalData } from '@/features/privacy/clear-local-data';
 import { PROGRESS_KEY } from '@/features/progress/progress-store';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Privasi' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Privasi',
+  description: 'Data apa yang disimpan isyaread, di mana disimpannya, dan cara menghapusnya.',
+  path: '/privasi',
+});
 
 const LINK = 'underline underline-offset-4';
 const UNTIL_CLEARED = 'Sampai dihapus lewat tombol di bawah atau data situs di browser dibersihkan';

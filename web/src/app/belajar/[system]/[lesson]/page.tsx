@@ -10,6 +10,7 @@ import { lessonPage, letterSigns, signsForLesson, spellWords } from '@/features/
 import { LessonStudio } from '@/features/learn/lesson-studio';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { getLesson, getSign, modules, signs } from '@/lib/content';
+import { pageMetadata } from '@/lib/site';
 
 type Props = { params: Promise<{ system: string; lesson: string }> };
 
@@ -29,7 +30,14 @@ function findLesson(system: string, slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { system, lesson } = await params;
   const found = findLesson(system, lesson);
-  return found ? { title: `${found.lesson.title} · ${SYSTEM_INFO[found.system].name}` } : {};
+  if (!found) return {};
+  const name = SYSTEM_INFO[found.system].name;
+  const moduleName = `${found.contentModule.code.toUpperCase()} · ${found.contentModule.title}`;
+  return pageMetadata({
+    title: `${found.lesson.title} · ${name}`,
+    description: `Pelajaran ${name} di modul ${moduleName}: video tiap isyarat, dengan sumber dan status tinjauan.`,
+    path: lessonHref(found.system, found.lesson.slug),
+  });
 }
 
 export default function LessonPage({ params }: Props) {

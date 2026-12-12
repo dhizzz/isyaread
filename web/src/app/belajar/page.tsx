@@ -2,8 +2,13 @@ import { SYSTEMS } from '@isyaread/content';
 import type { Metadata } from 'next';
 import { PageContainer } from '@/components/page-container';
 import { SystemCard } from '@/features/learn/system-card';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Belajar' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Belajar',
+  description: 'Pilih sistem isyarat BISINDO atau SIBI. Materinya dipisah karena keduanya sistem yang berbeda.',
+  path: '/belajar',
+});
 
 export default function LearnPage() {
   return (
