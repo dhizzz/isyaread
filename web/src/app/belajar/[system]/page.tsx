@@ -10,6 +10,7 @@ import { LessonCardWithProgress } from '@/features/learn/lesson-card-progress';
 import { RememberSystem } from '@/features/learn/system-switcher';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { getModules } from '@/lib/content';
+import { pageMetadata } from '@/lib/site';
 
 type Props = { params: Promise<{ system: string }> };
 
@@ -19,7 +20,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { system } = await params;
-  return isSignSystem(system) ? { title: `Belajar ${SYSTEM_INFO[system].name}` } : {};
+  if (!isSignSystem(system)) return {};
+  const { name } = SYSTEM_INFO[system];
+  return pageMetadata({ title: `Belajar ${name}`, description: `Daftar modul dan pelajaran ${name}.`, path: `/belajar/${system}` });
 }
 
 // Both systems are prerendered. Any other segment is checked at request time, after the shell is sent, so Next.js

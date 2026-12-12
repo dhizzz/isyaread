@@ -6,8 +6,13 @@ import { loginErrorMessage } from '@/features/auth/account';
 import { signOut } from '@/features/auth/actions';
 import { readAccount } from '@/features/auth/session';
 import { supabaseEnv, supabaseHost } from '@/lib/supabase/env';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Masuk' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Masuk',
+  description: 'Masuk ke isyaread dan apa saja yang disimpan untuk akunmu.',
+  path: '/masuk',
+});
 
 const PRIMARY =
   'inline-flex min-h-11 w-fit items-center rounded-control bg-primary px-5 font-semibold text-on-primary';

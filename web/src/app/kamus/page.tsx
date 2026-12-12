@@ -5,11 +5,13 @@ import { DictionaryBrowser, DictionaryPanel } from '@/features/dictionary/dictio
 import { EMPTY_QUERY, filterOptions, toDictionaryEntry } from '@/features/dictionary/search';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { signs } from '@/lib/content';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Kamus',
   description: 'Cari isyarat BISINDO dan SIBI dari kata bahasa Indonesia, lalu saring menurut sistem, kategori, jenis, dan daerah.',
-};
+  path: '/kamus',
+});
 
 // Brief §12: the index is built from the content files at build time and searched in the browser.
 const entries = signs.map(toDictionaryEntry);
