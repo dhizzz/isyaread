@@ -39,17 +39,28 @@ Keputusan dan batasannya ada di U32 dan Q18 di [docs/DECISIONS.md](docs/DECISION
 
 ## Deploy ke Vercel
 
-Dilakukan pemilik proyek di dashboard Vercel. Langkah ini mengikuti dokumentasi Vercel yang dibaca 2026-12-12 (U34).
+Situs produksi: https://isyaread.vercel.app, dari proyek Vercel `isyaread` yang dibuat 2026-12-12 (U34).
 
-1. **Add New > Project**, lalu impor repo ini dari GitHub.
-2. **Root Directory:** `web`. Biarkan **Include files outside the root directory in the Build Step** menyala, karena build membaca `content/` dan `scripts/`.
-3. **Framework Preset:** Next.js. Build Command, Install Command, dan Output Directory tidak di-override. Build memakai skrip `build` di `web/package.json`, yang memvalidasi konten lebih dulu.
-4. **Environment Variables:** tambahkan `ENABLE_EXPERIMENTAL_COREPACK` dengan nilai `1`, supaya Vercel memakai pnpm dari `packageManager`. Tanpa variabel ini, Vercel memilih pnpm 9 atau 10 dari versi lockfile. Variabel Supabase tidak diisi, jadi produksi berjalan tanpa login (Q18).
-5. **Node.js Version** (Settings > Build and Deployment): 26.x.
-6. Selama Fase 1, `main` belum berisi `web/` (D15), jadi deploy pertama dari `main` akan gagal. Buka **Settings > Environments > Production > Branch Tracking**, ganti ke `phase-1`, lalu **Save**. Push berikutnya ke `phase-1` menjadi deploy produksi.
-7. Periksa log build: pnpm harus 12.3.4 dan Node harus 26. Setelah itu buka alamat `*.vercel.app`, lalu putar satu video pelajaran.
+Pengaturan proyek:
 
-Setelah G1 lolos dan `phase-1` digabung ke `main`, Branch Tracking dikembalikan ke `main`.
+- **Root Directory:** `web`. Berkas di luar folder itu ikut build, karena build membaca `content/` dan `scripts/`.
+- **Framework dan Node:** Next.js, Node 26.x.
+- **Env:** `ENABLE_EXPERIMENTAL_COREPACK=1` untuk produksi dan pratinjau, supaya Vercel memakai pnpm dari `packageManager`. Variabel Supabase tidak diisi, jadi produksi berjalan tanpa login (Q18).
+- **Git:** repo tersambung ke GitHub dengan branch produksi `main`. Push ke branch lain membuat deploy pratinjau, yang hanya bisa dibuka setelah login Vercel.
+
+Selama Fase 1, `main` belum berisi `web/` (D15), jadi deploy produksi dikirim manual dari salinan bersih `phase-1` dengan [Vercel CLI](https://vercel.com/docs/cli):
+
+```sh
+mkdir /tmp/isyaread-deploy && git archive phase-1 | tar -x -C /tmp/isyaread-deploy
+cd /tmp/isyaread-deploy
+vercel link --yes --project isyaread
+rm .env.local          # dibuat vercel link, berisi token OIDC; tidak perlu disimpan
+vercel deploy --prod
+```
+
+`git archive` hanya membawa berkas yang terlacak git, jadi dataset di `ml/data/` dan `.env.local` milik repo tidak ikut terunggah.
+
+Cara lain: di dashboard, ubah **Settings > Environments > Production > Branch Tracking** ke `phase-1`, maka setiap push ke `phase-1` langsung menjadi deploy produksi. Setelah G1 lolos dan `phase-1` digabung ke `main`, deploy produksi kembali mengikuti `main`.
 
 ## Kredit
 
