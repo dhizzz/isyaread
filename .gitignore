@@ -26,3 +26,7 @@ __pycache__/
 .pytest_cache/
 
 .DS_Store
+
+# Supabase CLI state written by `supabase link` (project ref, versions). Each machine links on its own.
+supabase/.temp/
+supabase/.branches/

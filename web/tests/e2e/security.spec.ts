@@ -4,7 +4,7 @@ import { EMBED_HOST, fakeYouTube } from './fake-youtube';
 
 const lesson = firstPublishedLesson('bisindo');
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/tentang', '/privasi'];
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/tentang', '/privasi', '/masuk'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 /** Collects every CSP violation the page reports, from before its first script runs. */

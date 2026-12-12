@@ -17,8 +17,8 @@ function Key({ name }: { name: string }) {
   return <code className="text-sm [overflow-wrap:anywhere]">{name}</code>;
 }
 
-// Brief §18 inventory, limited to what exists today. Update this page when login (F1-08) or the webcam (phase 4)
-// arrives.
+// Brief §18 inventory, limited to what exists today. Update this page when accounts start keeping progress (phase 2)
+// or the webcam arrives (phase 4).
 const ROWS: Row[] = [
   {
     data: 'Progress belajar: pelajaran yang pernah dibuka dan isyarat yang ditandai Sudah paham, beserta waktunya',
@@ -51,6 +51,42 @@ const ROWS: Row[] = [
     until: UNTIL_CLEARED,
   },
   {
+    data: 'Nama, alamat email, alamat foto profil, dan ID akun Google, hanya kalau kamu masuk dengan Google',
+    where: 'Supabase, layanan akun yang dipakai isyaread',
+    purpose: 'Masuk ke isyaread',
+    until: 'Sampai akun dihapus. Menghapus akun dari situs ini belum bisa dilakukan',
+  },
+  {
+    data: 'Nama tampilan, disalin dari nama Google saat akun dibuat',
+    where: 'Supabase, tabel profil isyaread',
+    purpose: 'Menampilkan namamu di header',
+    until: 'Terhapus bersama akun',
+  },
+  {
+    data: 'Cookie sesi masuk, hanya setelah kamu menekan Masuk dengan Google',
+    where: (
+      <>
+        Browser ini, cookie <Key name="sb-…-auth-token" />, ditambah cookie sementara berakhiran{' '}
+        <Key name="-code-verifier" /> selama proses masuk
+      </>
+    ),
+    purpose: 'Menjaga kamu tetap masuk',
+    until: 'Sampai kamu keluar atau cookie dihapus lewat pengaturan browser',
+  },
+  {
+    data: 'Catatan permintaan dan aktivitas masuk ke layanan akun',
+    where: 'Supabase',
+    purpose: 'Operasional dan keamanan akun',
+    until: (
+      <>
+        Mengikuti{' '}
+        <a href="https://supabase.com/privacy" className={LINK}>
+          kebijakan privasi Supabase
+        </a>
+      </>
+    ),
+  },
+  {
     data: 'Catatan permintaan ke server',
     where: 'Vercel, penyedia hosting situs ini',
     purpose: 'Operasional situs',
@@ -81,12 +117,16 @@ export default function PrivacyPage() {
     <PageContainer>
       <h1 className="text-3xl font-bold">Privasi</h1>
       <p className="text-lg">
-        Ringkasnya: isyaread belum punya akun, tidak memasang cookie, tidak memakai alat analitik, dan menyimpan progress
-        belajar hanya di browser ini.
+        Ringkasnya: tanpa masuk, isyaread tidak memasang cookie dan menyimpan progress belajar hanya di browser ini.
+        Masuk dengan Google tidak wajib. Kalau kamu masuk, Supabase menyimpan data akunmu dan browser menyimpan cookie
+        sesi. isyaread tidak memakai alat analitik.
       </p>
 
       <Section id="data-disimpan" title="Data yang disimpan">
-        <p>Data di browser ini tidak dikirim ke server isyaread.</p>
+        <p>
+          Progress dan pengaturan di browser ini tidak dikirim ke server isyaread. Cookie sesi masuk memang ikut dikirim di
+          setiap permintaan, karena dari situlah server tahu kamu sudah masuk.
+        </p>
         <ul className="flex flex-col gap-3">
           {ROWS.map((row, index) => (
             // A list of small cards rather than a four-column table, which would not fit a 360 px screen.
@@ -128,7 +168,8 @@ export default function PrivacyPage() {
       <Section id="hapus-data" title="Menghapus data">
         <p>
           Tombol ini menghapus progress dan pengaturan isyaread dari browser ini. Cara lainnya: hapus data situs ini lewat
-          pengaturan browser.
+          pengaturan browser. Tombol ini tidak mengeluarkanmu dari akun dan tidak menghapus akun. Untuk keluar, pakai
+          tombol Keluar di header.
         </p>
         <ClearLocalData />
       </Section>

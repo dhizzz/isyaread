@@ -16,6 +16,11 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  # Placeholder login settings, not secrets: the build and e2e need login switched on to check /masuk and the start of
+  # the Google flow, which builds the Supabase URL without calling Supabase. The ref is a made-up 20-letter name (U32).
+  NEXT_PUBLIC_SUPABASE_URL: https://abcdefghijklmnopqrst.supabase.co
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+  NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
 
 jobs:
   web:

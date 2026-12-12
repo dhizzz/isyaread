@@ -32,10 +32,10 @@ test('the privacy page deletes stored progress after a confirmation', async ({ p
   await expect(card.getByText('Terbuka')).toBeVisible();
 });
 
-test('browsing the site sets no cookies (privacy page claim)', async ({ page, context }) => {
+test('browsing as a guest sets no cookies (privacy page claim)', async ({ page, context }) => {
   // YouTube is never pressed here, so only this site's own pages are visited.
   await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
-  for (const path of ['/', '/belajar', '/belajar/bisindo', lesson?.path ?? '/belajar', '/tentang', '/privasi']) {
+  for (const path of ['/', '/belajar', '/belajar/bisindo', lesson?.path ?? '/belajar', '/tentang', '/privasi', '/masuk']) {
     await page.goto(path);
   }
 
