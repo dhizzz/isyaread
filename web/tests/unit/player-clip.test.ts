@@ -4,7 +4,10 @@ import {
   clipStep,
   embedUrl,
   formatSpeed,
+  insideClip,
   playerErrorKind,
+  sequenceOf,
+  sequenceStep,
   shouldSeekBeforePlay,
   supportedSpeeds,
   watchUrl,
@@ -113,5 +116,52 @@ describe('formatSpeed', () => {
     expect(formatSpeed(0.5)).toBe('0,5x');
     expect(formatSpeed(0.75)).toBe('0,75x');
     expect(formatSpeed(1)).toBe('1x');
+  });
+});
+
+describe('sequenceStep', () => {
+  const B = { youtubeId: 'vid00000001', startSec: 12, endSec: 17.5 };
+  const A = { youtubeId: 'vid00000001', startSec: 5.5, endSec: 11.5 };
+  const WORD = [B, A];
+
+  it('keeps playing inside the current clip', () => {
+    expect(sequenceStep(14, WORD, 0, true)).toEqual({ kind: 'continue' });
+  });
+
+  it('moves to the next letter at the end of a clip, even when it sits earlier in the video', () => {
+    expect(sequenceStep(17.5, WORD, 0, false)).toEqual({ kind: 'seek', index: 1 });
+  });
+
+  it('starts the word over after the last letter with auto repeat, and stops without it', () => {
+    expect(sequenceStep(11.5, WORD, 1, true)).toEqual({ kind: 'seek', index: 0 });
+    expect(sequenceStep(11.5, WORD, 1, false)).toEqual({ kind: 'stop' });
+  });
+
+  it('treats one clip like clipStep', () => {
+    expect(sequenceStep(20, [B], 0, true)).toEqual({ kind: 'seek', index: 0 });
+    expect(sequenceStep(20, [B], 0, false)).toEqual({ kind: 'stop' });
+  });
+
+  it('waits after a seek until the position is inside the new clip', () => {
+    expect(insideClip(17.5, A)).toBe(false);
+    expect(insideClip(5.2, A)).toBe(true);
+    expect(insideClip(11.5, A)).toBe(false);
+  });
+});
+
+describe('sequenceOf', () => {
+  const video = (youtubeId: string | null, startSec: number | null = 1) => ({ youtubeId, startSec, endSec: startSec === null ? null : startSec + 1 });
+
+  it('plays the letters of a word when they all come from one video', () => {
+    expect(sequenceOf([video('vid00000001', 3), video('vid00000001', 1)])).toEqual([
+      { youtubeId: 'vid00000001', startSec: 3, endSec: 4 },
+      { youtubeId: 'vid00000001', startSec: 1, endSec: 2 },
+    ]);
+  });
+
+  it('refuses letters from different videos or without a cut', () => {
+    expect(sequenceOf([video('vid00000001'), video('vid00000002')])).toBeNull();
+    expect(sequenceOf([video('vid00000001'), video('vid00000001', null)])).toBeNull();
+    expect(sequenceOf([])).toBeNull();
   });
 });

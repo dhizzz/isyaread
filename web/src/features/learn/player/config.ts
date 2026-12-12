@@ -5,6 +5,13 @@ export const PLAYBACK_SPEEDS = [0.5, 0.75, 1] as const;
 export const CLIP_POLL_MS = 50;
 
 /**
+ * After a seek between the clips of a word, the position is ignored for at most this many polls while it has not yet
+ * arrived inside the new clip. The cap matters when the position jumps past the clip before a poll sees it arrive
+ * (a throttled background tab), which would otherwise leave the word stuck.
+ */
+export const SEEK_SETTLE_POLLS = 10;
+
+/**
  * A paused position this far before the clip start still counts as inside the clip, so pressing play continues
  * instead of jumping. seekTo lands on the keyframe before the requested time when the video is not buffered yet.
  */

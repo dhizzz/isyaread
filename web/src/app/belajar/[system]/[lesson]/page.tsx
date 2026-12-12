@@ -95,8 +95,15 @@ async function Lesson({ params }: Props) {
         <h2 id="kuis" className="text-xl font-semibold">
           Kuis
         </h2>
-        {/* The quiz arrives in phase 2; a start button now would lead nowhere (CLAUDE.md rule 3). */}
-        <p>Kuis untuk pelajaran ini belum tersedia. Untuk sekarang, putar ulang tiap isyarat dan coba peragakan sendiri.</p>
+        <p>10 soal dari pelajaran ini dan pelajaran sebelumnya di modul yang sama: tebak arti, pilih isyarat, dan baca ejaan.</p>
+        <p>
+          <Link
+            href={`${lessonHref(system, lesson.slug)}/kuis`}
+            className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-5 font-semibold text-on-primary"
+          >
+            Mulai kuis
+          </Link>
+        </p>
       </section>
     </>
   );
