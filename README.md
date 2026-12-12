@@ -48,19 +48,7 @@ Pengaturan proyek:
 - **Env:** `ENABLE_EXPERIMENTAL_COREPACK=1` untuk produksi dan pratinjau, supaya Vercel memakai pnpm dari `packageManager`. Variabel Supabase tidak diisi, jadi produksi berjalan tanpa login (Q18).
 - **Git:** repo tersambung ke GitHub dengan branch produksi `main`. Push ke branch lain membuat deploy pratinjau, yang hanya bisa dibuka setelah login Vercel.
 
-Selama Fase 1, `main` belum berisi `web/` (D15), jadi deploy produksi dikirim manual dari salinan bersih `phase-1` dengan [Vercel CLI](https://vercel.com/docs/cli):
-
-```sh
-mkdir /tmp/isyaread-deploy && git archive phase-1 | tar -x -C /tmp/isyaread-deploy
-cd /tmp/isyaread-deploy
-vercel link --yes --project isyaread
-rm .env.local          # dibuat vercel link, berisi token OIDC; tidak perlu disimpan
-vercel deploy --prod
-```
-
-`git archive` hanya membawa berkas yang terlacak git, jadi dataset di `ml/data/` dan `.env.local` milik repo tidak ikut terunggah.
-
-Cara lain: di dashboard, ubah **Settings > Environments > Production > Branch Tracking** ke `phase-1`, maka setiap push ke `phase-1` langsung menjadi deploy produksi. Setelah G1 lolos dan `phase-1` digabung ke `main`, deploy produksi kembali mengikuti `main`.
+Setiap push ke `main` menjadi deploy produksi. `main` hanya menerima fase yang gerbangnya sudah lolos (D15). Fase 1 masuk `main` setelah G1 lolos pada 2026-12-12.
 
 ## Kredit
 
