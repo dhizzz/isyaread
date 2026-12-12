@@ -1,0 +1,123 @@
+import { expect, test, type Page } from '@playwright/test';
+import { signsOnDisk } from './content-on-disk';
+
+const SIGNS = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).map((sign) => ({ ...sign, system })));
+const FIRST = SIGNS.find((sign) => sign.gloss.length > 0);
+
+const searchBox = (page: Page) => page.getByRole('searchbox', { name: 'Cari isyarat' });
+
+/** The live dictionary has replaced the prerendered shell once the search box can be used. */
+async function openDictionary(page: Page, path = '/kamus') {
+  await page.goto(path);
+  await expect(searchBox(page)).toBeEnabled();
+}
+
+test.describe('dictionary', () => {
+  test.skip(FIRST === undefined, 'no signs in content/ yet');
+
+  test('the search box has focus when the dictionary opens', async ({ page }) => {
+    await openDictionary(page);
+    await expect(searchBox(page)).toBeFocused();
+  });
+
+  test('the header links to the dictionary', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Kamus' }).click();
+    await expect(page).toHaveURL('/kamus');
+    await expect(page.getByRole('heading', { level: 1, name: 'Kamus' })).toBeVisible();
+  });
+
+  test('browsing lists every sign under its initial, with a link per initial', async ({ page }) => {
+    await openDictionary(page);
+    await expect(page.getByRole('status')).toHaveText(`${SIGNS.length} isyarat`);
+    const initials = new Set(
+      SIGNS.map((sign) => {
+        const first = sign.gloss.normalize('NFD').charAt(0).toUpperCase();
+        return /[A-Z]/.test(first) ? first : '#';
+      }),
+    );
+    await expect(page.getByRole('navigation', { name: 'Daftar abjad' }).getByRole('link')).toHaveCount(initials.size);
+    await page.getByRole('navigation', { name: 'Daftar abjad' }).getByRole('link').first().click();
+    await expect(page).toHaveURL(/#abjad-/);
+  });
+
+  test('results appear while typing, best match first, linking to the detail page', async ({ page }) => {
+    const sign = FIRST!;
+    await openDictionary(page);
+    await searchBox(page).fill(sign.gloss);
+
+    const first = page.getByRole('region', { name: 'Hasil pencarian' }).getByRole('listitem').first();
+    await expect(first.getByRole('link')).toHaveText(sign.gloss);
+    await expect(first.getByRole('link')).toHaveAttribute('href', `/kamus/${sign.system}/${sign.slug}`);
+    await expect(first.getByText(/^(BISINDO|SIBI)$/)).toBeVisible();
+  });
+
+  test('results show within 200 ms of a keystroke (brief §12)', async ({ page }) => {
+    await openDictionary(page);
+    // Measured inside the page, from the input event to the result list being in the document, so Playwright's own
+    // round trips are not counted.
+    const elapsed = await page.evaluate(async (text) => {
+      const input = document.querySelector<HTMLInputElement>('input[type="search"]')!;
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      const shown = new Promise<number>((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (document.getElementById('hasil')) {
+            observer.disconnect();
+            resolve(performance.now());
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
+      const start = performance.now();
+      setValue.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return (await shown) - start;
+    }, FIRST!.gloss);
+    expect(elapsed).toBeLessThan(200);
+  });
+
+  test('the search and filters are kept in the address and survive a reload', async ({ page }) => {
+    await openDictionary(page);
+    await searchBox(page).fill('a');
+    await page.getByRole('combobox', { name: 'Jenis' }).selectOption({ label: 'Huruf' });
+    await expect(page).toHaveURL('/kamus?q=a&jenis=letter');
+
+    await page.reload();
+    await expect(searchBox(page)).toHaveValue('a');
+    await expect(page.getByRole('combobox', { name: 'Jenis' })).toHaveValue('letter');
+
+    await page.getByRole('button', { name: 'Hapus saringan' }).click();
+    await expect(page).toHaveURL('/kamus?q=a');
+    await expect(page.getByRole('button', { name: 'Hapus saringan' })).toHaveCount(0);
+  });
+
+  test('typing does not add a history entry per keystroke', async ({ page }) => {
+    await page.goto('/');
+    await page.goto('/kamus');
+    await expect(searchBox(page)).toBeEnabled();
+    await searchBox(page).pressSequentially('abc');
+    await expect(page).toHaveURL('/kamus?q=abc');
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('a shared address with an unknown filter still shows results', async ({ page }) => {
+    await openDictionary(page, '/kamus?sistem=asl&jenis=huruf');
+    await expect(page.getByRole('combobox', { name: 'Sistem' })).toHaveValue('');
+    await expect(page.getByRole('status')).toHaveText(`${SIGNS.length} isyarat`);
+  });
+
+  test('a word with no sign says so', async ({ page }) => {
+    await openDictionary(page, '/kamus?q=zzzzqq');
+    await expect(page.getByText('Belum ada isyarat untuk kata ini')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Tidak ada hasil');
+  });
+
+  test('the header link resets a search in progress', async ({ page }) => {
+    await openDictionary(page, '/kamus?q=zzzzqq');
+    await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Kamus' }).click();
+    await expect(page).toHaveURL('/kamus');
+    await expect(searchBox(page)).toHaveValue('');
+    await expect(page.getByRole('status')).toHaveText(`${SIGNS.length} isyarat`);
+  });
+});

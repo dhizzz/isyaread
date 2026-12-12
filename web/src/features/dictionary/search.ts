@@ -138,3 +138,32 @@ export function counterpart<T extends DictionaryEntry>(entry: DictionaryEntry, e
   const gloss = normalizeText(entry.gloss);
   return entries.find((other) => other.system !== entry.system && normalizeText(other.gloss) === gloss);
 }
+
+export type InitialGroup<T> = {
+  /** "A" to "Z", or "#" for glosses that start with a digit or anything else. */
+  initial: string;
+  entries: T[];
+};
+
+/** Initial a gloss is listed under in the alphabet list. Accents are dropped, so "Élang" sits under E. */
+export function glossInitial(gloss: string): string {
+  const first = normalizeText(gloss).charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(first) ? first : '#';
+}
+
+/** Alphabet list for the browsing view: groups in A to Z order, then "#", each keeping the order it was given. */
+export function groupByInitial<T extends Pick<DictionaryEntry, 'gloss'>>(entries: readonly T[]): InitialGroup<T>[] {
+  const groups = new Map<string, T[]>();
+  for (const entry of entries) {
+    const initial = glossInitial(entry.gloss);
+    groups.set(initial, [...(groups.get(initial) ?? []), entry]);
+  }
+  return [...groups.entries()]
+    .map(([initial, grouped]) => ({ initial, entries: grouped }))
+    .sort((a, b) => (a.initial === '#' ? 1 : b.initial === '#' ? -1 : a.initial.localeCompare(b.initial)));
+}
+
+/** True when any filter is set, so the page can offer to clear them. */
+export function hasFilters(query: DictionaryFilters): boolean {
+  return query.system !== null || query.category !== null || query.type !== null || query.region !== null;
+}
