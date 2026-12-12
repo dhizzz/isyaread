@@ -3,7 +3,7 @@
 import type { Sign } from '@isyaread/content';
 import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { SpelledWord } from '@/features/learn/lesson';
+import { NAME_MAX_LETTERS, nameWords, spellWords, type SpelledWord } from '@/features/learn/lesson';
 import { SignPlayer } from '@/features/learn/player/sign-player';
 import {
   getCharacterShortcuts,
@@ -25,6 +25,8 @@ type Props = {
   words: SpelledWord[];
   /** Where to go once every sign of the lesson is marked: the next lesson, or the module list. */
   nextStep: { href: string; label: string };
+  /** Review lessons teach every letter, so the visitor can spell their own name with them (brief §11, B1 review). */
+  spellName: boolean;
 };
 
 const BUTTON =
@@ -45,9 +47,11 @@ function CheckIcon({ className }: { className: string }) {
 }
 
 /** The interactive part of a lesson page: one player, the sign list beside it, and the spelled words (brief §9). */
-export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep }: Props) {
+export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, spellName }: Props) {
   const [currentSlug, setCurrentSlug] = useState(lessonSigns[0]?.slug ?? '');
   const [saveFailed, setSaveFailed] = useState(false);
+  // Lives only in this component: the name is never stored or sent anywhere.
+  const [name, setName] = useState('');
   const progress = useGuestProgress();
   // The server cannot see localStorage, so it renders the default (on) and the client corrects it after hydration.
   const characterShortcuts = useSyncExternalStore(subscribeCharacterShortcuts, getCharacterShortcuts, () => true);
@@ -88,6 +92,42 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep }
   const understood = isUnderstood(progress, current.slug);
   const understoodTotal = understoodCount(progress, lessonSigns.map((sign) => sign.slug));
   const finished = understoodTotal === lessonSigns.length;
+
+  const spelledName = nameWords(name);
+  const nameSpelling = spellWords(
+    spelledName.words,
+    new Map(lessonSigns.filter((sign) => sign.type === 'letter').map((sign) => [sign.gloss, sign])),
+  );
+
+  const wordList = (list: SpelledWord[]) => (
+    <ul className="flex flex-col gap-3">
+      {list.map(({ word, letters }, wordIndex) => (
+        // A typed name can repeat a word, so the index keeps keys unique.
+        <li key={`${wordIndex}-${word}`}>
+          {/* The group sits inside the item: a role on the <li> itself would hide it from the list. */}
+          <div role="group" aria-label={`Kata ${word}`} className="flex flex-wrap gap-2">
+            {letters.map(({ letter, slug }, position) =>
+              slug === null ? (
+                <span key={position} className={SIGN_BUTTON}>
+                  {letter}
+                </span>
+              ) : (
+                <button
+                  key={position}
+                  type="button"
+                  aria-pressed={slug === currentSlug}
+                  onClick={() => setCurrentSlug(slug)}
+                  className={`${SIGN_BUTTON} px-3`}
+                >
+                  {letter}
+                </button>
+              ),
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 
   const toggleUnderstood = () => {
     const saved = updateProgress((stored) => setUnderstood(stored, current.slug, !understood, new Date()));
@@ -194,32 +234,31 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep }
             Ejaan kata
           </h2>
           <p>Pilih huruf untuk memutar isyaratnya, lalu coba eja katanya sendiri dari awal sampai akhir.</p>
-          <ul className="flex flex-col gap-3">
-            {words.map(({ word, letters }) => (
-              <li key={word}>
-                {/* The group sits inside the item: a role on the <li> itself would hide it from the list. */}
-                <div role="group" aria-label={`Kata ${word}`} className="flex flex-wrap gap-2">
-                  {letters.map(({ letter, slug }, position) =>
-                    slug === null ? (
-                      <span key={position} className={SIGN_BUTTON}>
-                        {letter}
-                      </span>
-                    ) : (
-                      <button
-                        key={position}
-                        type="button"
-                        aria-pressed={slug === currentSlug}
-                        onClick={() => setCurrentSlug(slug)}
-                        className={`${SIGN_BUTTON} px-3`}
-                      >
-                        {letter}
-                      </button>
-                    ),
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {wordList(words)}
+        </section>
+      )}
+
+      {spellName && (
+        <section aria-labelledby="eja-nama" className="flex flex-col gap-3">
+          <h2 id="eja-nama" className="text-2xl font-semibold">
+            Eja nama kamu
+          </h2>
+          <p>Ketik namamu, lalu pilih tiap huruf untuk memutar isyaratnya. Nama ini tidak disimpan dan tidak dikirim ke mana pun.</p>
+          <label className="flex max-w-sm flex-col gap-1">
+            <span className="font-medium">Nama</span>
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={NAME_MAX_LETTERS * 2}
+              autoComplete="off"
+              spellCheck={false}
+              className="min-h-11 rounded-control border border-muted/60 bg-surface px-3"
+            />
+          </label>
+          {spelledName.skipped && <p className="text-sm text-muted">Angka dan tanda baca dilewati. Yang dieja hanya huruf A sampai Z.</p>}
+          {spelledName.truncated && <p className="text-sm text-muted">Hanya {NAME_MAX_LETTERS} huruf pertama yang dieja.</p>}
+          {wordList(nameSpelling)}
         </section>
       )}
     </>

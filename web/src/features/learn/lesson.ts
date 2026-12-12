@@ -40,3 +40,42 @@ export function signsForLesson(lessonSigns: readonly Sign[], words: readonly Spe
   }
   return [...needed.values()];
 }
+
+/** A full name fits; a pasted paragraph would only make a wall of buttons. */
+export const NAME_MAX_LETTERS = 40;
+
+export type NameWords = {
+  /** Uppercase words of A to Z only, ready for spellWords. */
+  words: string[];
+  /** True when digits, punctuation, or letters outside A to Z were left out. */
+  skipped: boolean;
+  /** True when the name was cut at NAME_MAX_LETTERS letters. */
+  truncated: boolean;
+};
+
+/**
+ * Turns a typed name into words to fingerspell. Accents are dropped (É is spelled E), spaces and hyphens separate
+ * words, and anything else that is not A to Z is skipped, since the lessons only teach the 26 letters.
+ */
+export function nameWords(input: string): NameWords {
+  const plain = input.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+  const words: string[] = [];
+  let skipped = false;
+  let truncated = false;
+  let total = 0;
+  for (const part of plain.split(/[\s-]+/)) {
+    const letters = part.replace(/[^A-Z]/g, '');
+    if (letters.length !== part.length) skipped = true;
+    if (letters === '') continue;
+    const room = NAME_MAX_LETTERS - total;
+    if (room <= 0) {
+      truncated = true;
+      break;
+    }
+    if (letters.length > room) truncated = true;
+    const word = letters.slice(0, room);
+    words.push(word);
+    total += word.length;
+  }
+  return { words, skipped, truncated };
+}

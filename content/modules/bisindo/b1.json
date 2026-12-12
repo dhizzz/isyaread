@@ -151,7 +151,12 @@
         "bisindo-huruf-y",
         "bisindo-huruf-z"
       ],
-      "words": [],
+      "words": [
+        "JAKARTA",
+        "SURABAYA",
+        "BANDUNG",
+        "MEDAN"
+      ],
       "published": true
     }
   ]
