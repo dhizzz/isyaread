@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { publishedLessonPaths } from './content-on-disk';
+import { publishedLessonPaths, signsOnDisk } from './content-on-disk';
 
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', '/tentang', '/privasi', '/masuk'];
+const SIGN_PAGES = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).slice(0, 1).map((sign) => `/kamus/${system}/${sign.slug}`));
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/tentang', '/privasi', '/masuk'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 // Values from the bg token in globals.css, as the browser reports them.

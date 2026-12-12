@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signsOnDisk } from './content-on-disk';
+import { modulesOnDisk, signsOnDisk } from './content-on-disk';
 
 const SIGNS = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).map((sign) => ({ ...sign, system })));
 const FIRST = SIGNS.find((sign) => sign.gloss.length > 0);
@@ -119,5 +119,49 @@ test.describe('dictionary', () => {
     await expect(page).toHaveURL('/kamus');
     await expect(searchBox(page)).toHaveValue('');
     await expect(page.getByRole('status')).toHaveText(`${SIGNS.length} isyarat`);
+  });
+});
+
+test.describe('sign detail', () => {
+  test.skip(FIRST === undefined, 'no signs in content/ yet');
+
+  test('a result card opens the sign page with its label, info card, and video', async ({ page }) => {
+    const sign = FIRST!;
+    await openDictionary(page, `/kamus?q=${encodeURIComponent(sign.gloss)}`);
+    await page.getByRole('region', { name: 'Hasil pencarian' }).getByRole('link', { name: sign.gloss, exact: true }).first().click();
+
+    await expect(page).toHaveURL(`/kamus/${sign.system}/${sign.slug}`);
+    await expect(page.getByRole('heading', { level: 1, name: sign.gloss })).toBeVisible();
+    await expect(page.getByText('Status tinjauan')).toBeVisible();
+    if (sign.source.channel !== null) await expect(page.getByText(`oleh ${sign.source.channel}`)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Kembali ke kamus' })).toHaveAttribute('href', '/kamus');
+  });
+
+  test('the comparison button shows only when the other system has the same gloss', async ({ page }) => {
+    const sign = FIRST!;
+    const other = sign.system === 'bisindo' ? 'sibi' : 'bisindo';
+    const hasPair = SIGNS.some((candidate) => candidate.system === other && candidate.gloss.toLowerCase() === sign.gloss.toLowerCase());
+    await page.goto(`/kamus/${sign.system}/${sign.slug}`);
+    await expect(page.getByRole('heading', { level: 1, name: sign.gloss })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Bandingkan dengan/ })).toHaveCount(hasPair ? 1 : 0);
+  });
+
+  test('other signs of the same module link to their pages', async ({ page }) => {
+    const sign = FIRST!;
+    const taught = modulesOnDisk(sign.system).find((entry) => entry.lessons.some((lesson) => lesson.signs.includes(sign.slug)));
+    test.skip(taught === undefined, 'the sign is not taught in a module');
+    await page.goto(`/kamus/${sign.system}/${sign.slug}`);
+    const section = page.getByRole('region', { name: new RegExp(`^Isyarat lain di ${taught!.code.toUpperCase()}`) });
+    const sibling = [...new Set(taught!.lessons.flatMap((lesson) => lesson.signs))].find((slug) => slug !== sign.slug);
+    if (sibling) await expect(section.locator(`a[href="/kamus/${sign.system}/${sibling}"]`)).toHaveCount(1);
+  });
+
+  test('an unknown sign, or a sign under the wrong system, shows the not-found page', async ({ page }) => {
+    const sign = FIRST!;
+    const other = sign.system === 'bisindo' ? 'sibi' : 'bisindo';
+    for (const path of [`/kamus/${sign.system}/tidak-ada`, `/kamus/${other}/${sign.slug}`]) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: 'Halaman tidak ditemukan' })).toBeVisible();
+    }
   });
 });
