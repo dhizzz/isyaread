@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import {
+  categoryLabel,
+  counterpart,
+  dictionaryHref,
+  EMPTY_QUERY,
+  filterOptions,
+  normalizeText,
+  parseDictionaryQuery,
+  searchDictionary,
+  toDictionaryEntry,
+  type DictionaryEntry,
+} from '@/features/dictionary/search';
+import { signs } from '@/lib/content';
+
+const entry = (gloss: string, extra: Partial<DictionaryEntry> = {}): DictionaryEntry => ({
+  slug: `bisindo-${normalizeText(gloss).replace(/ /g, '-')}`,
+  system: 'bisindo',
+  gloss,
+  aliases: [],
+  type: 'word',
+  category: 'umum',
+  region: null,
+  ...extra,
+});
+
+const ENTRIES = [
+  entry('makan malam', { type: 'phrase' }),
+  entry('makan'),
+  entry('termakan'),
+  entry('santap', { aliases: ['makan'] }),
+  entry('minum'),
+  entry('makan', { slug: 'sibi-makan', system: 'sibi' }),
+  entry('A', { slug: 'bisindo-huruf-a', type: 'letter', category: 'abjad', region: 'Surabaya' }),
+];
+
+const glosses = (found: DictionaryEntry[]) => found.map((e) => `${e.gloss}/${e.system}`);
+
+describe('normalizeText', () => {
+  it('lowercases, tidies spaces, and drops accents', () => {
+    expect(normalizeText('  Terima   Kasih ')).toBe('terima kasih');
+    expect(normalizeText('Café')).toBe('cafe');
+  });
+});
+
+describe('searchDictionary', () => {
+  it('ranks exact, then prefix, then contains, then synonym (brief §12)', () => {
+    expect(glosses(searchDictionary(ENTRIES, { ...EMPTY_QUERY, q: 'Makan' }))).toEqual([
+      'makan/bisindo',
+      'makan/sibi',
+      'makan malam/bisindo',
+      'termakan/bisindo',
+      'santap/bisindo',
+    ]);
+  });
+
+  it('lists everything alphabetically for an empty query', () => {
+    expect(searchDictionary(ENTRIES, EMPTY_QUERY).map((e) => e.gloss)).toEqual([
+      'A',
+      'makan',
+      'makan',
+      'makan malam',
+      'minum',
+      'santap',
+      'termakan',
+    ]);
+  });
+
+  it('applies every filter together', () => {
+    expect(glosses(searchDictionary(ENTRIES, { ...EMPTY_QUERY, q: 'makan', system: 'sibi' }))).toEqual(['makan/sibi']);
+    expect(glosses(searchDictionary(ENTRIES, { ...EMPTY_QUERY, type: 'phrase' }))).toEqual(['makan malam/bisindo']);
+    expect(glosses(searchDictionary(ENTRIES, { ...EMPTY_QUERY, category: 'abjad', region: 'Surabaya' }))).toEqual(['A/bisindo']);
+    expect(searchDictionary(ENTRIES, { ...EMPTY_QUERY, q: 'zebra' })).toEqual([]);
+  });
+
+  it('searches several thousand entries well within the 200 ms budget (G3)', () => {
+    const many = Array.from({ length: 5000 }, (_, i) => entry(`kata${i}`, { slug: `bisindo-kata-${i}`, aliases: [`sinonim${i}`] }));
+    const started = performance.now();
+    for (const q of ['k', 'ka', 'kat', 'kata', 'kata1', 'sinonim42']) searchDictionary(many, { ...EMPTY_QUERY, q });
+    // Six keystrokes in one go; one keystroke must stay far under 200 ms even on a slow device.
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+});
+
+describe('query string', () => {
+  const known = { categories: ['abjad', 'umum'], regions: ['Surabaya'] };
+
+  it('round-trips through the address with Indonesian parameter names', () => {
+    const query = { q: 'makan', system: 'sibi', category: 'umum', type: 'word', region: 'Surabaya' } as const;
+    const href = dictionaryHref(query);
+    expect(href).toBe('/kamus?q=makan&sistem=sibi&kategori=umum&jenis=word&daerah=Surabaya');
+    expect(parseDictionaryQuery(new URL(href, 'https://x').searchParams, known)).toEqual(query);
+  });
+
+  it('keeps the plain dictionary at /kamus', () => {
+    expect(dictionaryHref(EMPTY_QUERY)).toBe('/kamus');
+    expect(dictionaryHref({ ...EMPTY_QUERY, q: '   ' })).toBe('/kamus');
+  });
+
+  it('drops unknown values instead of returning an empty page', () => {
+    expect(parseDictionaryQuery({ sistem: 'asl', jenis: 'emoji', kategori: 'tidak-ada', daerah: 'Mars', q: ['a', 'b'] }, known)).toEqual({
+      ...EMPTY_QUERY,
+      q: 'a',
+    });
+  });
+
+  it('caps a very long search text', () => {
+    expect(parseDictionaryQuery({ q: 'a'.repeat(500) }, known).q).toHaveLength(100);
+  });
+});
+
+describe('helpers', () => {
+  it('builds filter choices only from what the content has', () => {
+    expect(filterOptions(ENTRIES)).toEqual({
+      systems: ['bisindo', 'sibi'],
+      categories: ['abjad', 'umum'],
+      types: ['letter', 'word', 'phrase'],
+      regions: ['Surabaya'],
+    });
+  });
+
+  it('labels categories', () => {
+    expect(categoryLabel('kata-sifat')).toBe('Kata sifat');
+  });
+
+  it('finds the same gloss in the other system only', () => {
+    expect(counterpart(ENTRIES[1] as DictionaryEntry, ENTRIES)?.slug).toBe('sibi-makan');
+    expect(counterpart(ENTRIES[4] as DictionaryEntry, ENTRIES)).toBeUndefined();
+  });
+
+  it('indexes the real content: every sign once, with its system', () => {
+    const index = signs.map(toDictionaryEntry);
+    expect(index).toHaveLength(signs.length);
+    expect(searchDictionary(index, { ...EMPTY_QUERY, q: 'a' })[0]?.slug).toBe('bisindo-huruf-a');
+  });
+});
