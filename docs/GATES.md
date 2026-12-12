@@ -28,3 +28,13 @@ Pemeriksaan lain yang dijalankan pada tanggal yang sama:
 - **Z bergerak:** impor mengubah `isMotion` Z dari `false` menjadi `true`, mengikuti tanda dari Yudhis. Dampaknya ke latihan webcam belum diputuskan (Q15).
 - **Pelajaran B1:** semua masih `published: false`. Menerbitkannya bukan bagian dari G0.
 - **Peninjau (F0-08):** tiket Fase 0 ini bukan syarat G0. DM ke @pusbisindo belum dikirim, dan semua konten tetap berlabel `belum ditinjau`.
+
+## G1: materi
+
+**Belum diperiksa lengkap. Status 2026-12-12: dua dari tiga syarat terbukti.**
+
+| Syarat | Uji | Hasil | Status |
+| --- | --- | --- | --- |
+| Web sudah online | Deploy produksi ke https://isyaread.vercel.app, lalu cek semua halaman dan pemutaran video (U34) | Semua halaman 200, video A di B1 terputar dari YouTube asli tanpa galat | Terbukti |
+| axe tanpa temuan serius | `pnpm e2e` di CI (semua halaman, mode terang dan gelap), ditambah axe di halaman pelajaran produksi | CI `phase-1` hijau. Axe di produksi: tidak ada temuan | Terbukti |
+| Orang baru menemukan pelajaran dan menamatkan B1 huruf A sampai E dalam uji 5 menit | Uji pengguna oleh Yudhis dengan satu orang yang belum pernah melihat situs | Belum dijalankan | Belum |

@@ -15,6 +15,7 @@ Dicatat 2026-12-04.
 | uv | 0.13.5 (Homebrew) |
 | Python untuk `ml/` | 3.12.15 yang dikelola uv, bukan 3.12.14 dari Homebrew. Versi minor dikunci di `ml/.python-version` (D13) |
 | Supabase CLI | 3.6.0 (Homebrew, `supabase/tap/supabase`), dipasang Yudhis 2026-12-12 untuk menjalankan migrasi (U32) |
+| Vercel CLI | 69.1.0, dipasang di folder sementara lewat npm, tidak menjadi dependensi proyek. Dipakai untuk deploy pertama (U34) |
 
 ## Paket Node
 
@@ -73,7 +74,7 @@ Di-pin per SHA commit dari rilis terbaru pada 2026-12-11. Input yang dipakai dic
 | pnpm/action-setup | v6.1.1 | `73e46992e05b19abd31f2f3c20e0e7370d762115` |
 | astral-sh/setup-uv | v10.4.2 | `36300bab3f61b84e19f32b6bd26b7897f3c7e951` |
 
-CI memakai Node 26, sama dengan mesin lokal. Pada 2026-12-12, halaman Node.js Versions Vercel mencantumkan 26.x (default), 24.x, dan 22.x. Versi yang benar-benar dipakai dicek di log build pertama (U34).
+CI memakai Node 26, sama dengan mesin lokal. Pada 2026-12-12, halaman Node.js Versions Vercel mencantumkan 26.x (default), 24.x, dan 22.x. Proyek Vercel memakai 26.x, dan log build pertama mencatat pnpm 12.3.4 lewat Corepack (U34).
 
 ## Paket Python (`ml/`)
 
