@@ -31,10 +31,15 @@ Pemeriksaan lain yang dijalankan pada tanggal yang sama:
 
 ## G1: materi
 
-**Belum diperiksa lengkap. Status 2026-12-12: dua dari tiga syarat terbukti.**
+**Diperiksa 2026-12-12 di cabang `phase-1`. Hasil: lolos.**
 
 | Syarat | Uji | Hasil | Status |
 | --- | --- | --- | --- |
-| Web sudah online | Deploy produksi ke https://isyaread.vercel.app, lalu cek semua halaman dan pemutaran video (U34) | Semua halaman 200, video A di B1 terputar dari YouTube asli tanpa galat | Terbukti |
-| axe tanpa temuan serius | `pnpm e2e` di CI (semua halaman, mode terang dan gelap), ditambah axe di halaman pelajaran produksi | CI `phase-1` hijau. Axe di produksi: tidak ada temuan | Terbukti |
-| Orang baru menemukan pelajaran dan menamatkan B1 huruf A sampai E dalam uji 5 menit | Uji pengguna oleh Yudhis dengan satu orang yang belum pernah melihat situs | Belum dijalankan | Belum |
+| Web sudah online | Deploy produksi ke https://isyaread.vercel.app, lalu cek semua halaman dan pemutaran video (U34) | Semua halaman 200, video A di B1 terputar dari YouTube asli tanpa galat | Lolos |
+| axe tanpa temuan serius | `pnpm e2e` di CI (semua halaman, mode terang dan gelap), ditambah axe di halaman pelajaran produksi | CI `phase-1` hijau. Axe di produksi: tidak ada temuan | Lolos |
+| Orang baru menemukan pelajaran dan menamatkan B1 huruf A sampai E dalam uji 5 menit | Uji pengguna oleh Yudhis dengan satu orang yang belum pernah melihat situs, di https://isyaread.vercel.app | Dilaporkan Yudhis 2026-12-12: penguji menemukan pelajaran dan menamatkan B1 huruf A sampai E dalam 5 menit. Waktu persisnya dan kendala per langkah tidak dicatat | Lolos |
+
+### Catatan
+
+- **F1-11 (B2 sampai B4):** belum selesai. Brief tidak menjadikannya syarat G1. Tiket ini menunggu Yudhis menandai potongan video, dan video B3 perlu dicek ulang karena judulnya "#3 KATA SIFAT".
+- **Login:** jalan di lokal (U32), tetapi mati di produksi sampai hapus akun ada (Q18).
