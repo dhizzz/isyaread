@@ -87,3 +87,12 @@ test('an unknown address shows the Indonesian 404 page with a way home', async (
   await expect(page.getByRole('heading', { level: 1, name: 'Halaman tidak ditemukan' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Kembali ke beranda' })).toBeVisible();
 });
+
+test('pages declare a site icon that is served as SVG', async ({ page, request }) => {
+  await page.goto('/');
+  const href = await page.locator('head link[rel="icon"]').first().getAttribute('href');
+  expect(href).toMatch(/^\/icon\.svg/);
+  const icon = await request.get(href!);
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()['content-type']).toContain('image/svg+xml');
+});
