@@ -30,6 +30,11 @@ type Props = {
    * is the answer.
    */
   label?: string;
+  /**
+   * Where the error panels send a visitor to report a broken video (brief §9), such as the dictionary entry's report
+   * form. Left out in quizzes and reviews, where a link to the entry would give the answer away.
+   */
+  reportHref?: string;
 };
 
 type Status =
@@ -64,7 +69,7 @@ const PANEL = 'pointer-events-auto absolute inset-0 flex flex-col items-center j
  * Plays one sign as a clip of its YouTube video, with repeat and slow speeds (brief US-03).
  * Nothing loads from YouTube until the visitor presses play (brief §18).
  */
-export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false, label }: Props) {
+export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false, label, reportHref }: Props) {
   const clip = clipOf(sign.video);
   return (
     // The container makes cqw in MEDIA_BOX mean this player's width.
@@ -76,6 +81,7 @@ export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false,
           clips={[clip]}
           label={label ?? `isyarat ${sign.gloss}`}
           keyboardShortcuts={keyboardShortcuts}
+          reportHref={reportHref}
         />
       ) : (
         <NoVideo />
@@ -105,7 +111,7 @@ export function SequencePlayer({ clips, label }: SequenceProps) {
 /** Identity of a list of cuts, so a re-render with equal clips does not restart playback. */
 const clipsKey = (clips: readonly Clip[]) => clips.map((clip) => `${clip.startSec}-${clip.endSec}`).join(',');
 
-type ClipPlayerProps = { clips: readonly Clip[]; label: string; keyboardShortcuts: boolean };
+type ClipPlayerProps = { clips: readonly Clip[]; label: string; keyboardShortcuts: boolean; reportHref?: string };
 
 /**
  * Which clip of the list is playing; only the player's own steps move it. settling counts the polls left to wait after
@@ -123,7 +129,7 @@ function seekToClip(player: YouTubePlayer, cursor: Cursor, index: number) {
   player.seekTo(currentClip(cursor).startSec, true);
 }
 
-function ClipPlayer({ clips, label, keyboardShortcuts }: ClipPlayerProps) {
+function ClipPlayer({ clips, label, keyboardShortcuts, reportHref }: ClipPlayerProps) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [playing, setPlaying] = useState(false);
@@ -377,13 +383,17 @@ function ClipPlayer({ clips, label, keyboardShortcuts }: ClipPlayerProps) {
                   Coba lagi
                 </button>
                 <WatchLink clip={clips[0]!} />
+                {reportHref && <ReportLink href={reportHref} />}
               </div>
             </div>
           )}
           {status.kind === 'unavailable' && (
             <div className={PANEL}>
               <p className="max-w-md">{MESSAGES.unavailable}</p>
-              <WatchLink clip={clips[0]!} ref={setPrimaryAction} />
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <WatchLink clip={clips[0]!} ref={setPrimaryAction} />
+                {reportHref && <ReportLink href={reportHref} />}
+              </div>
             </div>
           )}
         </div>
@@ -436,6 +446,14 @@ function WatchLink({ clip, ref }: { clip: Clip; ref?: (node: HTMLAnchorElement |
       className="pointer-events-auto inline-flex min-h-11 items-center rounded-control underline underline-offset-4"
     >
       Buka di YouTube
+    </a>
+  );
+}
+
+function ReportLink({ href }: { href: string }) {
+  return (
+    <a href={href} className="pointer-events-auto inline-flex min-h-11 items-center rounded-control underline underline-offset-4">
+      Laporkan video rusak
     </a>
   );
 }

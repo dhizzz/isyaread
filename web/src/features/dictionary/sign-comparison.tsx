@@ -3,8 +3,10 @@
 import type { Sign } from '@isyaread/content';
 import { useState } from 'react';
 import { SystemBadge } from '@/components/system-badge';
+import { entryHref } from '@/features/dictionary/search';
 import { SignPlayer } from '@/features/learn/player/sign-player';
 import { SYSTEM_INFO } from '@/features/learn/systems';
+import { BROKEN_VIDEO_HASH } from '@/features/report/constants';
 
 type Props = {
   sign: Sign;
@@ -25,7 +27,7 @@ export function SignComparison({ sign, pair }: Props) {
   if (pair === null || !comparing) {
     return (
       <div className="flex max-w-2xl flex-col gap-3">
-        <SignPlayer sign={sign} showCredit={false} keyboardShortcuts />
+        <SignPlayer sign={sign} showCredit={false} keyboardShortcuts reportHref={`#${BROKEN_VIDEO_HASH}`} />
         {pair !== null && (
           <button type="button" onClick={() => setComparing(true)} className={`${BUTTON} self-start`}>
             Bandingkan dengan {SYSTEM_INFO[pair.system].name}
@@ -66,7 +68,12 @@ export function SignComparison({ sign, pair }: Props) {
             </div>
             {active === key ? (
               // keyed by slug so switching sides always starts a fresh player for the other video
-              <SignPlayer key={value.slug} sign={value} showCredit />
+              <SignPlayer
+                key={value.slug}
+                sign={value}
+                showCredit
+                reportHref={key === 'sign' ? `#${BROKEN_VIDEO_HASH}` : `${entryHref(value)}#${BROKEN_VIDEO_HASH}`}
+              />
             ) : (
               <button type="button" onClick={() => setActive(key)} className={`${BUTTON} aspect-video w-full`}>
                 Putar isyarat {SYSTEM_INFO[value.system].name}
