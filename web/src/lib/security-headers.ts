@@ -39,12 +39,13 @@ export function contentSecurityPolicy(options: Options): string {
 /** Response headers for every route (brief §18). */
 export function securityHeaders(options: Options): Header[] {
   return [
-    { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy(options) },
+    // Enforced since Q17 (U46); it was report-only from F1-10 until then (U30).
+    { key: 'Content-Security-Policy', value: contentSecurityPolicy(options) },
     { key: 'Permissions-Policy', value: 'camera=(self), microphone=()' },
     // Without the origin as referrer, YouTube refuses to play embeds with error 153.
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    // A report-only policy never blocks, so frame-ancestors alone would not stop other sites framing these pages yet.
+    // frame-ancestors now blocks framing; this header covers older browsers that do not read it.
     { key: 'X-Frame-Options', value: 'DENY' },
   ];
 }

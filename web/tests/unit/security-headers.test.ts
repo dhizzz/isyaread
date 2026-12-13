@@ -7,7 +7,7 @@ function sources(directive: string, dev = false): string[] {
 }
 
 describe('security headers', () => {
-  it('sends the brief §18 headers, with the CSP in report-only mode', () => {
+  it('sends the brief §18 headers, with the CSP enforced', () => {
     const headers = Object.fromEntries(securityHeaders({ dev: false }).map(({ key, value }) => [key, value]));
 
     expect(headers).toMatchObject({
@@ -16,8 +16,8 @@ describe('security headers', () => {
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
     });
-    expect(headers['Content-Security-Policy-Report-Only']).toBe(contentSecurityPolicy({ dev: false }));
-    expect(headers).not.toHaveProperty('Content-Security-Policy');
+    expect(headers['Content-Security-Policy']).toBe(contentSecurityPolicy({ dev: false }));
+    expect(headers).not.toHaveProperty('Content-Security-Policy-Report-Only');
   });
 
   it('allows the YouTube hosts the player loads from', () => {
