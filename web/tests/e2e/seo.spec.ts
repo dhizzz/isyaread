@@ -3,7 +3,7 @@ import { publishedLessonPaths, signsOnDisk } from './content-on-disk';
 
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
 const SIGN_PAGES = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).map((sign) => `/kamus/${system}/${sign.slug}`));
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', ...SIGN_PAGES.slice(0, 2), '/tentang', '/privasi', '/masuk'];
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, ...LESSONS.slice(0, 1).map((path) => `${path}/kuis`), '/kamus', ...SIGN_PAGES.slice(0, 2), '/ulang', '/progress', '/tentang', '/privasi', '/masuk', '/akun'];
 
 const meta = (page: Page, key: string) => page.locator(`head meta[property="${key}"], head meta[name="${key}"]`).first();
 

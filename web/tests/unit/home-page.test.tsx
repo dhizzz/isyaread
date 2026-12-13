@@ -28,7 +28,7 @@ describe('HomePage', () => {
   it('carries a short privacy note linking to the privacy page', () => {
     render(<HomePage />);
 
-    expect(screen.getByText(/Progress belajar hanya disimpan di browser ini/)).toBeDefined();
+    expect(screen.getByText(/Tanpa masuk, progress belajar hanya disimpan di browser ini/)).toBeDefined();
     expect(screen.getByRole('link', { name: 'Baca penjelasan privasi' }).getAttribute('href')).toBe('/privasi');
   });
 

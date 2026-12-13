@@ -71,3 +71,11 @@ test('a damaged session cookie still serves the page, as a guest', async ({ page
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('banner').getByRole('link', { name: 'Masuk', exact: true })).toBeVisible();
 });
+
+test('the account page asks a guest to sign in and offers no account actions', async ({ page }) => {
+  await skipUnlessConfigured(page);
+  await page.goto('/akun');
+  await expect(page.getByText('Halaman ini untuk akun yang sudah masuk.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Masuk dengan Google' })).toHaveAttribute('href', '/masuk');
+  await expect(page.getByRole('button', { name: 'Hapus akun' })).toHaveCount(0);
+});

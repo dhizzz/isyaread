@@ -4,7 +4,8 @@ import { publishedLessonPaths, signsOnDisk } from './content-on-disk';
 
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
 const SIGN_PAGES = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).slice(0, 1).map((sign) => `/kamus/${system}/${sign.slug}`));
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/tentang', '/privasi', '/masuk'];
+const QUIZ_PAGES = LESSONS.slice(0, 1).map((path) => `${path}/kuis`);
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, ...QUIZ_PAGES, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/tentang', '/privasi', '/masuk'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 // Values from the bg token in globals.css, as the browser reports them.
@@ -27,7 +28,7 @@ test.describe('keyboard', () => {
 
   test('header links come next in reading order and show a focus outline', async ({ page }) => {
     await page.goto('/');
-    const expected = ['Lewati ke konten utama', 'isyaread', 'Belajar', 'Kamus', 'Tentang', 'BISINDO', 'SIBI'];
+    const expected = ['Lewati ke konten utama', 'isyaread', 'Belajar', 'Kamus', 'Progress', 'Tentang', 'BISINDO', 'SIBI'];
     const order: string[] = [];
     for (let i = 0; i < expected.length; i += 1) {
       await page.keyboard.press('Tab');

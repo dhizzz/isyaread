@@ -5,6 +5,7 @@ import {
   lessonProgress,
   markLessonOpened,
   parseProgress,
+  recordQuiz,
   setUnderstood,
   understoodCount,
 } from '@/features/progress/guest-progress';
@@ -19,7 +20,8 @@ describe('parseProgress', () => {
       signs: { 'fx-huruf-a': { understoodAt: NOW.toISOString() } },
     };
 
-    expect(parseProgress(JSON.stringify(stored))).toEqual(stored);
+    // Progress stored before phase 2 has no reviews, sign stats, or history; they read as empty.
+    expect(parseProgress(JSON.stringify(stored))).toEqual({ ...emptyProgress(), ...stored });
   });
 
   it.each([
@@ -48,7 +50,7 @@ describe('markLessonOpened', () => {
   });
 
   it('never drops a passed lesson back to in progress', () => {
-    const passed = { lessons: { 'fx-1': { status: 'passed' as const, updatedAt: NOW.toISOString() } }, signs: {} };
+    const passed = { ...emptyProgress(), lessons: { 'fx-1': { status: 'passed' as const, updatedAt: NOW.toISOString() } } };
 
     expect(lessonProgress(markLessonOpened(passed, 'fx-1', LATER), 'fx-1')?.status).toBe('passed');
   });
@@ -93,5 +95,41 @@ describe('understoodCount', () => {
 
     expect(understoodCount(progress, ['fx-a', 'fx-b', 'fx-c'])).toBe(2);
     expect(understoodCount(progress, [])).toBe(0);
+  });
+});
+
+describe('recordQuiz', () => {
+  const grade = (score: number, wrongSigns: string[] = []) => ({
+    score,
+    total: 10,
+    passed: score >= 8,
+    answers: [
+      ...wrongSigns.map((slug) => ({ questionType: 'guess_meaning' as const, promptKey: slug, answerValue: 'fx-x', responseMs: 1, isCorrect: false })),
+      { questionType: 'pick_sign' as const, promptKey: 'fx-ok', answerValue: 'fx-ok', responseMs: 1, isCorrect: true },
+      { questionType: 'fingerspell' as const, promptKey: 'ADA', answerValue: 'X', responseMs: 1, isCorrect: false },
+    ],
+  });
+
+  it('passes the lesson at 8, keeps the best score, and never drops a pass', () => {
+    let progress = recordQuiz(emptyProgress(), 'fx-1', grade(7), NOW, '2026-12-13');
+    expect(progress.lessons['fx-1']).toMatchObject({ status: 'in_progress', bestScore: 7 });
+    progress = recordQuiz(progress, 'fx-1', grade(9), LATER, '2026-12-13');
+    expect(progress.lessons['fx-1']).toMatchObject({ status: 'passed', bestScore: 9 });
+    progress = recordQuiz(progress, 'fx-1', grade(3), LATER, '2026-12-13');
+    expect(progress.lessons['fx-1']).toMatchObject({ status: 'passed', bestScore: 9 });
+    expect(progress.quizzes.map((quiz) => quiz.score)).toEqual([7, 9, 3]);
+  });
+
+  it('queues wrong signs for tomorrow and counts sign answers, but never spelled words', () => {
+    const progress = recordQuiz(emptyProgress(), 'fx-1', grade(8, ['fx-a', 'fx-a']), NOW, '2026-12-13');
+    expect(progress.reviews).toEqual({ 'fx-a': { stage: 0, dueOn: '2026-12-14', doneAt: null } });
+    expect(progress.signStats).toEqual({ 'fx-a': { attempts: 2, wrong: 2 }, 'fx-ok': { attempts: 1, wrong: 0 } });
+  });
+
+  it('keeps the last 20 quizzes', () => {
+    let progress = emptyProgress();
+    for (let i = 0; i < 25; i += 1) progress = recordQuiz(progress, 'fx-1', grade(i % 11), NOW, '2026-12-13');
+    expect(progress.quizzes).toHaveLength(20);
+    expect(parseProgress(JSON.stringify(progress))).toEqual(progress);
   });
 });

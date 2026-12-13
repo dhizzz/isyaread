@@ -17,6 +17,8 @@ export type LessonEntry = {
   status: LessonStatus;
   /** Null when the lesson cannot be opened yet. */
   href: string | null;
+  /** The published lesson before this one in the module, which must be passed to unlock it (brief §12). */
+  previous: { slug: string; title: string } | null;
 };
 
 export type ModuleEntry = {
@@ -28,8 +30,8 @@ export type ModuleEntry = {
 };
 
 /**
- * Status before any progress is known. In phase 1 every published lesson is open (Q7 default); locking arrives with
- * quizzes in F2-03. withProgress adds what the visitor has done.
+ * Status before any progress is known: every published lesson is open, unpublished ones are coming soon.
+ * withProgress adds what the visitor has done, including the lock (F2-03).
  */
 export function lessonStatus(lesson: Lesson): LessonStatus {
   return lesson.published ? { kind: 'open' } : { kind: 'coming_soon' };
@@ -39,6 +41,23 @@ export function lessonStatus(lesson: Lesson): LessonStatus {
 export function withProgress(status: LessonStatus, progress: LessonProgress | undefined): LessonStatus {
   if (!progress || !canOpen(status)) return status;
   return { kind: progress.status };
+}
+
+export const lockReason = (previousTitle: string): string => `Lulus kuis ${previousTitle} untuk membuka pelajaran ini.`;
+
+/**
+ * The status shown for a lesson (brief §12 "Status pelajaran"). The first published lesson of a module is open;
+ * a later one is locked until the lesson before it is passed. A lesson that was already started or passed keeps its
+ * stored status, so a lock never takes away progress (U41). Demo mode (`?demo=1`, guests only) opens everything.
+ */
+export function lessonDisplayStatus(
+  lesson: Pick<LessonEntry, 'slug' | 'status' | 'previous'>,
+  progressOf: (lessonSlug: string) => LessonProgress | undefined,
+  demo: boolean,
+): LessonStatus {
+  const own = withProgress(lesson.status, progressOf(lesson.slug));
+  if (own.kind !== 'open' || demo || lesson.previous === null) return own;
+  return progressOf(lesson.previous.slug)?.status === 'passed' ? own : { kind: 'locked', reason: lockReason(lesson.previous.title) };
 }
 
 export function canOpen(status: LessonStatus): boolean {
@@ -52,16 +71,20 @@ export function lessonHref(system: SignSystem, lessonSlug: string): string {
 /** Modules as getModules returns them (one system, sorted by order), shaped for the module list. */
 export function moduleEntries(modules: readonly ContentModule[]): ModuleEntry[] {
   return modules.map((contentModule) => {
+    let previous: LessonEntry['previous'] = null;
     const lessons = contentModule.lessons.map((lesson): LessonEntry => {
       const status = lessonStatus(lesson);
-      return {
+      const entry: LessonEntry = {
         slug: lesson.slug,
         title: lesson.title,
         isReview: lesson.kind === 'review',
         signs: lesson.signs,
         status,
         href: canOpen(status) ? lessonHref(contentModule.system, lesson.slug) : null,
+        previous,
       };
+      if (lesson.published) previous = { slug: lesson.slug, title: lesson.title };
+      return entry;
     });
     return {
       code: contentModule.code,

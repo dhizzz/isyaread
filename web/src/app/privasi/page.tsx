@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { CHARACTER_SHORTCUTS_KEY } from '@/features/learn/shortcut-preference';
@@ -22,18 +23,17 @@ function Key({ name }: { name: string }) {
   return <code className="text-sm [overflow-wrap:anywhere]">{name}</code>;
 }
 
-// Brief §18 inventory, limited to what exists today. Update this page when accounts start keeping progress (phase 2)
-// or the webcam arrives (phase 4).
+// Brief §18 inventory, limited to what exists today. Update this page when the webcam arrives (phase 4).
 const ROWS: Row[] = [
   {
-    data: 'Progress belajar: pelajaran yang pernah dibuka dan isyarat yang ditandai Sudah paham, beserta waktunya',
+    data: 'Progress belajar tanpa akun: pelajaran yang pernah dibuka dan skor terbaiknya, isyarat yang ditandai Sudah paham, 20 kuis terakhir, hitungan salah per isyarat, dan antrean ulang',
     where: (
       <>
         Browser ini, kunci <Key name={PROGRESS_KEY} />
       </>
     ),
-    purpose: 'Status pelajaran, hitungan sudah paham, dan kartu Lanjutkan',
-    until: UNTIL_CLEARED,
+    purpose: 'Status dan kunci pelajaran, hitungan sudah paham, kartu Lanjutkan, antrean ulang, dan halaman Progress',
+    until: `${UNTIL_CLEARED}, atau sampai dipindahkan ke akun saat kamu masuk`,
   },
   {
     data: 'Sistem yang terakhir dibuka, BISINDO atau SIBI',
@@ -59,7 +59,13 @@ const ROWS: Row[] = [
     data: 'Nama, alamat email, alamat foto profil, dan ID akun Google, hanya kalau kamu masuk dengan Google',
     where: 'Supabase, layanan akun yang dipakai isyaread',
     purpose: 'Masuk ke isyaread',
-    until: 'Sampai akun dihapus. Menghapus akun dari situs ini belum bisa dilakukan',
+    until: 'Sampai akun dihapus lewat halaman Akun',
+  },
+  {
+    data: 'Progress belajar di akun: status pelajaran dan skor terbaik, tanda Sudah paham, setiap kuis beserta jawaban dan waktu jawab per soal, antrean ulang, zona waktu, dan tanda bahwa progress tamu sudah digabung',
+    where: 'Supabase, tabel progress isyaread',
+    purpose: 'Progress yang sama di setiap perangkat tempat kamu masuk, antrean ulang, dan halaman Progress',
+    until: 'Terhapus bersama akun',
   },
   {
     data: 'Nama tampilan, disalin dari nama Google saat akun dibuat',
@@ -123,14 +129,16 @@ export default function PrivacyPage() {
       <h1 className="text-3xl font-bold">Privasi</h1>
       <p className="text-lg">
         Ringkasnya: tanpa masuk, isyaread tidak memasang cookie dan menyimpan progress belajar hanya di browser ini.
-        Masuk dengan Google tidak wajib. Kalau kamu masuk, Supabase menyimpan data akunmu dan browser menyimpan cookie
-        sesi. isyaread tidak memakai alat analitik.
+        Masuk dengan Google tidak wajib. Kalau kamu masuk, Supabase menyimpan data akun dan progress belajarmu, dan
+        browser menyimpan cookie sesi. isyaread tidak memakai alat analitik.
       </p>
 
       <Section id="data-disimpan" title="Data yang disimpan">
         <p>
-          Progress dan pengaturan di browser ini tidak dikirim ke server isyaread. Cookie sesi masuk memang ikut dikirim di
-          setiap permintaan, karena dari situlah server tahu kamu sudah masuk.
+          Tanpa masuk, progress dan pengaturan di browser ini tidak dikirim ke server isyaread. Saat kamu masuk, progress
+          tamu di browser ini dikirim sekali untuk digabung ke akun, lalu dihapus dari browser. Riwayat kuis dan hitungan
+          salah dari mode tamu tidak ikut dipindahkan. Cookie sesi masuk ikut dikirim di setiap permintaan, karena dari
+          situlah server tahu kamu sudah masuk.
         </p>
         <ul className="flex flex-col gap-3">
           {ROWS.map((row, index) => (
@@ -177,6 +185,13 @@ export default function PrivacyPage() {
           tombol Keluar di header.
         </p>
         <ClearLocalData />
+        <p>
+          Kalau kamu masuk, halaman{' '}
+          <Link href="/akun" className={LINK}>
+            Akun
+          </Link>{' '}
+          bisa mengunduh semua data akunmu sebagai berkas JSON dan menghapus akun beserta semua progress di dalamnya.
+        </p>
       </Section>
     </PageContainer>
   );
