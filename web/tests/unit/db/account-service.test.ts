@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { DELETE_CONFIRMATION } from '@/features/account/constants';
 import type { ContentIndex } from '@/features/account/content-index';
 import * as service from '@/features/account/service';
 import { supabaseStore } from '@/features/account/store';
@@ -177,7 +178,7 @@ describe('export and delete', () => {
     expect(JSON.stringify(exported)).not.toContain(BOB);
 
     expect(await service.deleteMyAccount(deps(ALICE), { confirmation: 'hapus' })).toEqual({ ok: false, error: 'wrong_confirmation' });
-    expect(await service.deleteMyAccount(deps(ALICE), { confirmation: service.DELETE_CONFIRMATION })).toEqual({ ok: true });
+    expect(await service.deleteMyAccount(deps(ALICE), { confirmation: DELETE_CONFIRMATION })).toEqual({ ok: true });
     for (const table of ['profiles', 'lesson_progress', 'sign_marks', 'quiz_attempts', 'quiz_answers', 'review_items', 'guest_merges']) {
       const { rows } = await db.query<{ n: number }>(`select count(*)::int as n from public.${table} where user_id = $1`, [ALICE]);
       expect(rows[0]?.n, table).toBe(0);

@@ -38,7 +38,8 @@ export default function HomePage() {
         </ul>
       </section>
       <p className="text-sm text-muted">
-        Progress belajar hanya disimpan di browser ini. Video baru dimuat dari YouTube setelah tombol putar ditekan.{' '}
+        Tanpa masuk, progress belajar hanya disimpan di browser ini. Video baru dimuat dari YouTube setelah tombol putar
+        ditekan.{' '}
         <Link href="/privasi" className="inline-flex min-h-6 items-center text-text underline underline-offset-4">
           Baca penjelasan privasi
         </Link>

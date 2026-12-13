@@ -1,5 +1,6 @@
 import { slugSchema } from '@isyaread/content';
 import { z } from 'zod';
+import { DELETE_CONFIRMATION } from '@/features/account/constants';
 import type { ContentIndex } from '@/features/account/content-index';
 import type { AccountSnapshot, AccountStore, GuestRows } from '@/features/account/store';
 import { reviewItems, toProgress, type GuestProgress } from '@/features/progress/guest-progress';
@@ -28,8 +29,6 @@ export type Result<T> = ({ ok: true } & T) | { ok: false; error: ActionError };
 
 export type Deps = { store: AccountStore; content: ContentIndex; userId: string; now: Date };
 
-/** The words to type before an account is deleted (deleteMyAccount). */
-export const DELETE_CONFIRMATION = 'HAPUS AKUN';
 
 const fail = (error: ActionError): { ok: false; error: ActionError } => ({ ok: false, error });
 
