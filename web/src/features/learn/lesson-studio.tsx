@@ -12,9 +12,9 @@ import {
 } from '@/features/learn/shortcut-preference';
 import { signStepShortcut, stepSignIndex } from '@/features/learn/shortcuts';
 import { SignInfo } from '@/features/learn/sign-info';
-import { isUnderstood, markLessonOpened, setUnderstood, understoodCount } from '@/features/progress/guest-progress';
-import { updateProgress } from '@/features/progress/progress-store';
-import { useGuestProgress } from '@/features/progress/use-guest-progress';
+import { isUnderstood, understoodCount } from '@/features/progress/guest-progress';
+import { LOCAL_SAVE_FAILED, markUnderstood, openLesson, type WriteFailure } from '@/features/progress/progress-writes';
+import { useProgress } from '@/features/progress/use-progress';
 
 type Props = {
   lessonSlug: string;
@@ -49,10 +49,10 @@ function CheckIcon({ className }: { className: string }) {
 /** The interactive part of a lesson page: one player, the sign list beside it, and the spelled words (brief §9). */
 export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, spellName }: Props) {
   const [currentSlug, setCurrentSlug] = useState(lessonSigns[0]?.slug ?? '');
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState<WriteFailure | null>(null);
   // Lives only in this component: the name is never stored or sent anywhere.
   const [name, setName] = useState('');
-  const progress = useGuestProgress();
+  const { mode, progress } = useProgress();
   // The server cannot see localStorage, so it renders the default (on) and the client corrects it after hydration.
   const characterShortcuts = useSyncExternalStore(subscribeCharacterShortcuts, getCharacterShortcuts, () => true);
   const bySlug = new Map(signs.map((sign) => [sign.slug, sign]));
@@ -65,10 +65,11 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, 
   };
 
   // Opening the page is what puts a lesson in progress (brief, lesson statuses). Without storage it simply is not
-  // recorded, which the page does not need to mention until the visitor marks a sign.
+  // recorded, which the page does not need to mention until the visitor marks a sign. It waits until the header
+  // knows whether the learner is signed in.
   useEffect(() => {
-    updateProgress((stored) => markLessonOpened(stored, lessonSlug, new Date()));
-  }, [lessonSlug]);
+    if (mode !== 'pending') void openLesson(lessonSlug);
+  }, [lessonSlug, mode]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -130,8 +131,7 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, 
   );
 
   const toggleUnderstood = () => {
-    const saved = updateProgress((stored) => setUnderstood(stored, current.slug, !understood, new Date()));
-    setSaveFailed(!saved);
+    void markUnderstood(current.slug, !understood).then(setSaveFailed);
   };
 
   return (
@@ -168,7 +168,9 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, 
           <div role="status">
             {saveFailed ? (
               <p className="rounded-card border border-danger p-4">
-                Tanda tidak bisa disimpan karena browser ini menolak penyimpanan lokal, misalnya di mode pribadi.
+                {saveFailed === LOCAL_SAVE_FAILED
+                  ? 'Tanda tidak bisa disimpan karena browser ini menolak penyimpanan lokal, misalnya di mode pribadi.'
+                  : 'Tanda belum tersimpan ke akun kamu. Coba tekan lagi sebentar lagi.'}
               </p>
             ) : (
               finished && (

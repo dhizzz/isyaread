@@ -79,8 +79,8 @@ export default function LoginPage({ searchParams }: PageProps<'/masuk'>) {
           dan namamu disalin ke profil isyaread untuk ditampilkan di header.
         </p>
         <p>
-          Untuk sekarang, akun belum menyimpan progress belajar. Progress tetap ada di browser ini. Menghapus akun dari
-          situs ini juga belum bisa dilakukan.{' '}
+          Setelah masuk, progress belajar disimpan di akun, dan progress yang sudah ada di browser ini digabung ke akun
+          satu kali. Data akun bisa diunduh dan akun bisa dihapus di halaman Akun.{' '}
           <Link href="/privasi" className={LINK}>
             Baca penjelasan privasi
           </Link>

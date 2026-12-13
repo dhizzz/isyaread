@@ -171,6 +171,19 @@ export function buildQuiz({ lessons, lessonSlug, seed, confusables }: QuizInput)
   });
 }
 
+/**
+ * One review question for the /ulang queue (F2-05): a meaning question with three distractors from the sign's module,
+ * so it reads like the quiz the sign was missed in. Throws when the pool cannot fill four options.
+ */
+export function reviewQuestion(sign: string, pool: readonly string[], seed: string | number): SignQuestion {
+  const random = createRandom(seed);
+  const options = distractors(sign, unique(pool), undefined, random);
+  if (options.length < OPTIONS_PER_QUESTION - 1) throw new Error(`Isyarat ${sign} butuh minimal ${OPTIONS_PER_QUESTION - 1} pengecoh`);
+  const answerIndex = Math.floor(random() * OPTIONS_PER_QUESTION);
+  options.splice(answerIndex, 0, sign);
+  return { kind: 'guess_meaning', sign, options, answerIndex };
+}
+
 /** Brief §12: spelling answers ignore letter case and spaces at either end. */
 export function isCorrectSpelling(answer: string, word: string): boolean {
   return answer.trim().toUpperCase() === word.toUpperCase();

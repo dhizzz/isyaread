@@ -21,6 +21,9 @@ describe('progress store', () => {
     expect(JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? 'null')).toEqual({
       lessons: { 'fx-1': { status: 'in_progress', updatedAt: NOW.toISOString() } },
       signs: {},
+      reviews: {},
+      signStats: {},
+      quizzes: [],
     });
   });
 
@@ -61,6 +64,7 @@ describe('LessonCardWithProgress', () => {
     signs: ['fx-a', 'fx-b'],
     status: { kind: 'open' },
     href: '/belajar/bisindo/fx-1',
+    previous: null,
     ...extra,
   });
 

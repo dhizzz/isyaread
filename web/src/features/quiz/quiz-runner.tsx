@@ -1,12 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { SequencePlayer, SignPlayer } from '@/features/learn/player/sign-player';
 import { sequenceOf } from '@/features/learn/player/clip';
+import { saveQuiz } from '@/features/progress/progress-writes';
+import { useProgress } from '@/features/progress/use-progress';
 import { buildQuiz, type FingerspellQuestion, type SignQuestion } from '@/features/quiz/generator';
+import { answersFromSession, gradeQuiz, isPassing, type QuizGrade } from '@/features/quiz/grading';
 import type { QuizData, QuizSign } from '@/features/quiz/quiz-data';
+import { QuizResults, type NextLesson, type SaveState } from '@/features/quiz/quiz-results';
 import {
   canCheck,
   checkAnswer,
@@ -25,10 +28,21 @@ type Props = QuizData & {
   lessonSlug: string;
   /** The lesson page, for leaving the quiz. */
   lessonHref: string;
+  /** The next published lesson of the module, offered once this one is passed. */
+  nextLesson: NextLesson;
 };
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const EXIT_WARNING = 'Keluar dari kuis? Jawaban kuis ini belum disimpan dan akan hilang.';
+
+/** The grade of a finished session, counted the same way the server counts it (gradeQuiz). */
+function gradeSession(session: QuizSession, lessons: QuizData['lessons'], lessonSlug: string): QuizGrade {
+  const result = gradeQuiz(lessons, lessonSlug, answersFromSession(session));
+  if (result.ok) return result.grade;
+  // Only reachable if the generator and the grader disagree; the score still shows, from the session itself.
+  const score = correctCount(session);
+  return { score, total: session.questions.length, passed: isPassing(score), answers: [] };
+}
 
 const BUTTON = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-muted/60 px-4 font-medium';
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 font-semibold text-on-primary aria-disabled:opacity-50';
@@ -43,7 +57,7 @@ function newSeed(): string {
 /**
  * The quiz screen (brief §9 "Kuis dan hasil"): one question at a time, "3 dari 10", Periksa, then text and icon
  * feedback with the answer locked. Fully usable from the keyboard: native radios and a form, so Enter checks and then
- * moves on. Scoring rules, saving, and the review of wrong answers arrive in F2-03.
+ * moves on. The end shows the result and saves it (F2-03).
  */
 const subscribeNothing = () => () => {};
 
@@ -54,13 +68,18 @@ export function QuizRunner(props: Props) {
   return inBrowser ? <Quiz {...props} /> : <p className="text-muted">Menyiapkan soal…</p>;
 }
 
-function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref }: Props) {
+function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref, nextLesson }: Props) {
   const router = useRouter();
   const fresh = () => startSession(buildQuiz({ lessons, lessonSlug, seed: newSeed() }), performance.now());
   const [session, setSession] = useState<QuizSession | null>(fresh);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const start = () => setSession(fresh());
+  const [save, setSave] = useState<SaveState>({ kind: 'saving' });
+  const savedFor = useRef<QuizSession['questions'] | null>(null);
+  const start = () => {
+    setSave({ kind: 'saving' });
+    setSession(fresh());
+  };
 
   const inProgress = session !== null && !isFinished(session) && session.checked.length > 0;
 
@@ -95,26 +114,43 @@ function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref }: Props) {
     if (locked) nextRef.current?.focus();
   }, [locked]);
 
+  const finished = session !== null && isFinished(session);
+  const { mode } = useProgress();
+  // A finished attempt is saved once; an unfinished one never is (brief §9). The save waits until the header knows
+  // whether the learner is signed in, so it lands in the right place.
+  useEffect(() => {
+    if (!finished || session === null || mode === 'pending' || savedFor.current === session.questions) return;
+    savedFor.current = session.questions;
+    const questions = session.questions;
+    const answers = answersFromSession(session);
+    const grade = gradeSession(session, lessons, lessonSlug);
+    const attempt = () => {
+      setSave({ kind: 'saving' });
+      void saveQuiz(lessonSlug, answers, grade).then((outcome) => {
+        // A new attempt started meanwhile owns the save state now.
+        if (savedFor.current !== questions) return;
+        if (outcome.kind === 'saved') setSave({ kind: 'saved' });
+        else setSave({ kind: 'failed', message: outcome.message, ...(outcome.canRetry ? { retry: attempt } : {}) });
+      });
+    };
+    attempt();
+  }, [finished, session, lessons, lessonSlug, mode]);
+
   if (session === null) return <p className="text-muted">Menyiapkan soal…</p>;
 
   if (isFinished(session)) {
+    const grade = gradeSession(session, lessons, lessonSlug);
     return (
-      <section aria-labelledby="hasil-kuis" className="flex max-w-2xl flex-col gap-4">
-        <h2 id="hasil-kuis" ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
-          Kuis selesai
-        </h2>
-        <p className="text-lg">
-          {correctCount(session)} dari {session.questions.length} benar.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={start} className={PRIMARY}>
-            Ulangi kuis
-          </button>
-          <Link href={lessonHref} className={BUTTON}>
-            Kembali ke pelajaran
-          </Link>
-        </div>
-      </section>
+      <QuizResults
+        {...grade}
+        signs={signs}
+        spellings={spellings}
+        save={save}
+        onRetry={start}
+        lessonHref={lessonHref}
+        nextLesson={nextLesson}
+        headingRef={headingRef}
+      />
     );
   }
 
@@ -164,7 +200,7 @@ function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref }: Props) {
       )}
 
       {/* Always mounted, so screen readers announce the feedback when it appears. */}
-      <div aria-live="polite">{result && <Feedback result={result} correctAnswer={correctAnswerText(question, signs)} />}</div>
+      <div aria-live="polite">{result && <Feedback correct={result.correct} correctAnswer={correctAnswerText(question, signs)} />}</div>
 
       <div className="flex flex-wrap items-center gap-3">
         {result ? (
@@ -292,21 +328,21 @@ function correctAnswerText(question: SignQuestion | FingerspellQuestion, signs: 
   return signs[question.sign]?.gloss ?? question.sign;
 }
 
-function Feedback({ result, correctAnswer }: { result: CheckedAnswer; correctAnswer: string }) {
+export function Feedback({ correct, correctAnswer }: { correct: boolean; correctAnswer: string }) {
   // The icon and the words carry the outcome together, never color alone (brief §10).
   return (
-    <p className={`flex items-center gap-2 font-semibold ${result.correct ? 'text-success' : 'text-danger'}`}>
+    <p className={`flex items-center gap-2 font-semibold ${correct ? 'text-success' : 'text-danger'}`}>
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-5 shrink-0 fill-current">
         <path
           fillRule="evenodd"
           d={
-            result.correct
+            correct
               ? 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm3 4.2-1-1-3 3.1-1.4-1.4-1 1 2.4 2.4 4-4.1Z'
               : 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM5.6 4.6l-1 1L7 8l-2.4 2.4 1 1L8 9l2.4 2.4 1-1L9 8l2.4-2.4-1-1L8 7 5.6 4.6Z'
           }
         />
       </svg>
-      {result.correct ? 'Benar.' : `Salah. Jawaban yang benar: ${correctAnswer}.`}
+      {correct ? 'Benar.' : `Salah. Jawaban yang benar: ${correctAnswer}.`}
     </p>
   );
 }

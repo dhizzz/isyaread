@@ -42,10 +42,12 @@ describe('AccountNav', () => {
     expect(screen.queryByRole('button', { name: 'Keluar' })).toBeNull();
   });
 
-  it('shows the account name and a Keluar button once signed in', () => {
+  it('shows the account name, linking to the account page, and a Keluar button once signed in', () => {
     render(<AccountNav state={{ kind: 'signed_in', label: 'Sari Dewi' }} signOutAction={signOut} />);
 
-    expect(screen.getByText('Sari Dewi').getAttribute('title')).toBe('Sari Dewi');
+    const name = screen.getByRole('link', { name: 'Sari Dewi' });
+    expect(name.getAttribute('title')).toBe('Sari Dewi');
+    expect(name.getAttribute('href')).toBe('/akun');
     expect(screen.getByRole('button', { name: 'Keluar' }).getAttribute('type')).toBe('submit');
     expect(screen.queryByRole('link', { name: 'Masuk' })).toBeNull();
   });

@@ -57,8 +57,12 @@ test.describe('quiz', () => {
       // Focus is on the next step already, so Enter moves on.
       await page.keyboard.press('Enter');
     }
-    await expect(page.getByRole('heading', { name: 'Kuis selesai' })).toBeVisible();
-    await expect(page.getByText(/^\d+ dari 10 benar\.$/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hasil kuis' })).toBeVisible();
+    await expect(page.getByText(/^Skor \d+ dari 10\.$/)).toBeVisible();
+    await expect(page.getByText(/^(Lulus\.|Belum lulus\. Butuh minimal 8 benar\.)$/)).toBeVisible();
+    // The finished attempt is saved once in this browser (F2-03).
+    const quizzes = await page.evaluate(() => JSON.parse(window.localStorage.getItem('isyarat:v1:progress') ?? '{}').quizzes);
+    expect(quizzes).toHaveLength(1);
   });
 
   test('there is never more than one video player on screen', async ({ page }) => {
@@ -83,8 +87,8 @@ test.describe('quiz', () => {
     // The quiz is random; retry until a fingerspelling question shows up.
     for (let attempt = 0; attempt < 30; attempt += 1) {
       if (await page.getByRole('textbox', { name: 'Jawaban' }).count()) break;
-      if (await page.getByRole('heading', { name: 'Kuis selesai' }).count()) {
-        await page.getByRole('button', { name: 'Ulangi kuis' }).click();
+      if (await page.getByRole('heading', { name: 'Hasil kuis' }).count()) {
+        await page.getByRole('button', { name: 'Ulangi', exact: true }).click();
         continue;
       }
       await answerWithKeyboard(page);

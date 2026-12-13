@@ -23,7 +23,7 @@ Tanpa pengaturan tambahan, situs berjalan untuk tamu saja: semua materi bisa dip
 
 Butuh proyek Supabase dengan penyedia Google aktif, dan [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) untuk migrasi.
 
-1. Salin `web/.env.example` ke `web/.env.local`, lalu isi ketiga nilainya. Berkas itu diabaikan git. Isi semuanya atau kosongkan semuanya: kalau hanya sebagian yang diisi, dev dan build berhenti dengan pesan yang menyebut variabelnya.
+1. Salin `web/.env.example` ke `web/.env.local`, lalu isi ketiga nilainya. Berkas itu diabaikan git. Isi semuanya atau kosongkan semuanya: kalau hanya sebagian yang diisi, dev dan build berhenti dengan pesan yang menyebut variabelnya. `SUPABASE_SECRET_KEY` diisi terpisah dan hanya dipakai server, untuk menyimpan progress akun, mengunduh data, dan menghapus akun (U42). Tanpa kunci itu, pengguna yang login tetap menyimpan progress di browser seperti tamu.
 2. Jalankan migrasi dari akar repo:
 
    ```sh
