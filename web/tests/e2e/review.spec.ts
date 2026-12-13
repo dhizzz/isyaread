@@ -46,7 +46,7 @@ test.describe('review queue with a faked date', () => {
     await expect(page.getByRole('heading', { name: 'Isyarat 1 dari 1' })).toBeVisible();
     await page.getByRole('radio', { name: sign!.gloss, exact: true }).check();
     await page.getByRole('button', { name: 'Periksa' }).click();
-    await expect(page.getByText('Benar.')).toBeVisible();
+    await expect(page.getByText('Benar.', { exact: true })).toBeVisible();
     await expect.poll(() => storedReviews(page)).toEqual({ [sign!.slug]: { stage: 1, dueOn: '2026-12-17', doneAt: null } });
 
     await page.getByRole('button', { name: 'Selesai' }).click();

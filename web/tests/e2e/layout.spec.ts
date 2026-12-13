@@ -27,7 +27,7 @@ test.describe('keyboard', () => {
   test('header links come next in reading order and show a focus outline', async ({ page }) => {
     await page.goto('/');
     const order: string[] = [];
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 7; i += 1) {
       await page.keyboard.press('Tab');
       order.push(await focusedText(page));
       const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
