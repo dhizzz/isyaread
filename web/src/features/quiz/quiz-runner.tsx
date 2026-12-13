@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { SequencePlayer, SignPlayer } from '@/features/learn/player/sign-player';
 import { sequenceOf } from '@/features/learn/player/clip';
-import { saveGuestQuiz } from '@/features/progress/save-quiz';
+import { saveQuiz } from '@/features/progress/progress-writes';
+import { useProgress } from '@/features/progress/use-progress';
 import { buildQuiz, type FingerspellQuestion, type SignQuestion } from '@/features/quiz/generator';
 import { answersFromSession, gradeQuiz, isPassing, type QuizGrade } from '@/features/quiz/grading';
 import type { QuizData, QuizSign } from '@/features/quiz/quiz-data';
@@ -114,13 +115,26 @@ function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref, nextLesson }:
   }, [locked]);
 
   const finished = session !== null && isFinished(session);
-  // A finished attempt is saved once; an unfinished one never is (brief §9).
+  const { mode } = useProgress();
+  // A finished attempt is saved once; an unfinished one never is (brief §9). The save waits until the header knows
+  // whether the learner is signed in, so it lands in the right place.
   useEffect(() => {
-    if (!finished || session === null || savedFor.current === session.questions) return;
+    if (!finished || session === null || mode === 'pending' || savedFor.current === session.questions) return;
     savedFor.current = session.questions;
-    const outcome = saveGuestQuiz(lessonSlug, gradeSession(session, lessons, lessonSlug));
-    setSave(outcome.kind === 'saved' ? { kind: 'saved' } : { kind: 'failed', message: outcome.message });
-  }, [finished, session, lessons, lessonSlug]);
+    const questions = session.questions;
+    const answers = answersFromSession(session);
+    const grade = gradeSession(session, lessons, lessonSlug);
+    const attempt = () => {
+      setSave({ kind: 'saving' });
+      void saveQuiz(lessonSlug, answers, grade).then((outcome) => {
+        // A new attempt started meanwhile owns the save state now.
+        if (savedFor.current !== questions) return;
+        if (outcome.kind === 'saved') setSave({ kind: 'saved' });
+        else setSave({ kind: 'failed', message: outcome.message, ...(outcome.canRetry ? { retry: attempt } : {}) });
+      });
+    };
+    attempt();
+  }, [finished, session, lessons, lessonSlug, mode]);
 
   if (session === null) return <p className="text-muted">Menyiapkan soal…</p>;
 

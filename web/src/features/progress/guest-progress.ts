@@ -71,8 +71,13 @@ export function parseProgress(raw: string | null): GuestProgress {
   } catch {
     return emptyProgress();
   }
+  return toProgress(data) ?? emptyProgress();
+}
+
+/** Progress from already parsed data, such as the server's snapshot, or null when it does not fit. */
+export function toProgress(data: unknown): GuestProgress | null {
   const result = progressSchema.safeParse(data);
-  return result.success ? result.data : emptyProgress();
+  return result.success ? result.data : null;
 }
 
 export function lessonProgress(progress: GuestProgress, lessonSlug: string): LessonProgress | undefined {

@@ -240,7 +240,7 @@ describe('LessonStudio', () => {
       expect(within(signList()).getByText('0 dari 3 sudah paham')).toBeDefined();
     });
 
-    it('says so when the browser refuses to store the mark', () => {
+    it('says so when the browser refuses to store the mark', async () => {
       renderStudio();
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new DOMException('blocked', 'SecurityError');
@@ -249,7 +249,7 @@ describe('LessonStudio', () => {
       fireEvent.click(understoodButton());
 
       expect(understoodButton().getAttribute('aria-pressed')).toBe('false');
-      expect(within(screen.getByRole('status')).getByText(/browser ini menolak penyimpanan lokal/)).toBeDefined();
+      expect(await within(screen.getByRole('status')).findByText(/browser ini menolak penyimpanan lokal/)).toBeDefined();
     });
   });
 
