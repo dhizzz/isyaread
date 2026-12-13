@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PROGRESS_KEY } from '@/features/progress/progress-store';
 import { quizData } from '@/features/quiz/quiz-data';
 import { QuizRunner } from '@/features/quiz/quiz-runner';
 import { letterSign } from './sign-fixture';
@@ -30,7 +31,7 @@ const MODULE = {
 } as unknown as ContentModule;
 
 function renderQuiz() {
-  return render(<QuizRunner {...quizData(MODULE, LETTERS)} lessonSlug="b1-1" lessonHref="/belajar/bisindo/b1-1" />);
+  return render(<QuizRunner {...quizData(MODULE, LETTERS)} lessonSlug="b1-1" lessonHref="/belajar/bisindo/b1-1" nextLesson={null} />);
 }
 
 /** Answers the question on screen with its first choice, or a typed word, and returns the submit button. */
@@ -42,9 +43,12 @@ function answerCurrent() {
 }
 
 describe('QuizRunner', () => {
+  afterEach(() => window.localStorage.clear());
+
   it('never names the answer in the player', () => {
     renderQuiz();
-    for (const player of screen.getAllByTestId('player')) {
+    // A pick-the-sign question shows no player until a choice is made, so there may be none yet.
+    for (const player of screen.queryAllByTestId('player')) {
       expect(player.textContent).not.toMatch(/isyarat [A-E]\b/);
     }
   });
@@ -68,11 +72,31 @@ describe('QuizRunner', () => {
       fireEvent.click(answerCurrent());
       fireEvent.click(screen.getByRole('button', { name: number === 10 ? 'Lihat hasil' : 'Soal berikutnya' }));
     }
-    const result = screen.getByRole('region', { name: 'Kuis selesai' });
-    expect(within(result).getByText(/^\d+ dari 10 benar\.$/)).toBeTruthy();
+    const result = screen.getByRole('region', { name: 'Hasil kuis' });
+    expect(within(result).getByText((_, element) => element?.tagName === 'P' && /^Skor \d+ dari 10\.$/.test(element.textContent ?? ''))).toBeTruthy();
+    expect(within(result).getByText(/^(Lulus\.|Belum lulus\. Butuh minimal 8 benar\.)$/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ulangi kuis' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ulangi' }));
     expect(screen.getByRole('heading', { name: 'Soal 1 dari 10' })).toBeTruthy();
+  });
+
+  it('saves a finished quiz once, with the score it shows', () => {
+    renderQuiz();
+    for (let number = 1; number <= 10; number += 1) {
+      fireEvent.click(answerCurrent());
+      fireEvent.click(screen.getByRole('button', { name: number === 10 ? 'Lihat hasil' : 'Soal berikutnya' }));
+    }
+    const shown = Number(/Skor (\d+)/.exec(screen.getByRole('region', { name: 'Hasil kuis' }).textContent ?? '')?.[1]);
+    const stored = JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? 'null');
+    expect(stored.quizzes).toHaveLength(1);
+    expect(stored.quizzes[0]).toMatchObject({ lessonSlug: 'b1-1', score: shown, total: 10, passed: shown >= 8 });
+    expect(stored.lessons['b1-1'].bestScore).toBe(shown);
+  });
+
+  it('saves nothing for a quiz left unfinished', () => {
+    renderQuiz();
+    fireEvent.click(answerCurrent());
+    expect(window.localStorage.getItem(PROGRESS_KEY)).toBeNull();
   });
 
   it('asks before leaving once a question has been answered', () => {

@@ -6,7 +6,7 @@ import { LessonCard } from '@/features/learn/lesson-card';
 
 function entry(status: LessonStatus, href: string | null, extra: Partial<LessonEntry> = {}): LessonEntry {
   const signs = ['fx-a', 'fx-b', 'fx-c', 'fx-d', 'fx-e'];
-  return { slug: 'fx-1', title: 'Huruf A sampai E', isReview: false, signs, status, href, ...extra };
+  return { slug: 'fx-1', title: 'Huruf A sampai E', isReview: false, signs, status, href, previous: null, ...extra };
 }
 
 describe('LessonCard', () => {

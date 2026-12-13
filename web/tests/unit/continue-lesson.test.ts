@@ -74,6 +74,7 @@ describe('pickContinueLesson', () => {
 
   it('skips passed lessons and lessons that are no longer published', () => {
     const progress: GuestProgress = {
+      ...emptyProgress(),
       lessons: {
         'b1-1': { status: 'passed', updatedAt: NOW.toISOString() },
         'b1-3': { status: 'in_progress', updatedAt: NOW.toISOString() },

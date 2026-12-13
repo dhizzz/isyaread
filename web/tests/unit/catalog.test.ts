@@ -4,6 +4,8 @@ import {
   canOpen,
   lessonHref,
   lessonStatus,
+  lessonDisplayStatus,
+  lockReason,
   moduleEntries,
   publishedLessonCount,
   withProgress,
@@ -94,5 +96,42 @@ describe('publishedLessonCount', () => {
 describe('lessonHref', () => {
   it('nests the lesson under its system', () => {
     expect(lessonHref('sibi', 'sibi-s1-1')).toBe('/belajar/sibi/sibi-s1-1');
+  });
+});
+
+describe('lessonDisplayStatus (brief §12 "Status pelajaran")', () => {
+  const [entry] = moduleEntries([
+    contentModule('fx1', [lesson('fx1-1', true), lesson('fx1-2', false), lesson('fx1-3', true), lesson('fx1-4', true)]),
+  ]);
+  const [first, unpublished, third, fourth] = entry!.lessons;
+  const at = '2026-12-13T00:00:00.000Z';
+  const progress = (stored: Record<string, 'in_progress' | 'passed'>) => (slug: string) =>
+    stored[slug] ? { status: stored[slug], updatedAt: at } : undefined;
+
+  it('links each lesson to the published lesson before it', () => {
+    expect(first!.previous).toBeNull();
+    expect(unpublished!.previous).toEqual({ slug: 'fx1-1', title: 'Pelajaran fx1-1' });
+    expect(third!.previous).toEqual({ slug: 'fx1-1', title: 'Pelajaran fx1-1' });
+    expect(fourth!.previous).toEqual({ slug: 'fx1-3', title: 'Pelajaran fx1-3' });
+  });
+
+  it('opens the first lesson and locks the next until the one before it is passed', () => {
+    const none = progress({});
+    expect(lessonDisplayStatus(first!, none, false)).toEqual({ kind: 'open' });
+    expect(lessonDisplayStatus(third!, none, false)).toEqual({ kind: 'locked', reason: lockReason('Pelajaran fx1-1') });
+    expect(lessonDisplayStatus(third!, progress({ 'fx1-1': 'in_progress' }), false).kind).toBe('locked');
+    expect(lessonDisplayStatus(third!, progress({ 'fx1-1': 'passed' }), false)).toEqual({ kind: 'open' });
+    expect(lessonDisplayStatus(fourth!, progress({ 'fx1-1': 'passed' }), false).kind).toBe('locked');
+    expect(lessonDisplayStatus(unpublished!, progress({ 'fx1-1': 'passed' }), false)).toEqual({ kind: 'coming_soon' });
+  });
+
+  it('keeps a lesson already started or passed, so a lock never takes progress away', () => {
+    expect(lessonDisplayStatus(fourth!, progress({ 'fx1-4': 'in_progress' }), false)).toEqual({ kind: 'in_progress' });
+    expect(lessonDisplayStatus(fourth!, progress({ 'fx1-4': 'passed' }), false)).toEqual({ kind: 'passed' });
+  });
+
+  it('opens every published lesson in demo mode', () => {
+    expect(lessonDisplayStatus(fourth!, progress({}), true)).toEqual({ kind: 'open' });
+    expect(lessonDisplayStatus(unpublished!, progress({}), true)).toEqual({ kind: 'coming_soon' });
   });
 });

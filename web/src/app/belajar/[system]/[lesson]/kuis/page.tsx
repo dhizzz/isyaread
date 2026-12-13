@@ -8,6 +8,7 @@ import { lessonHref } from '@/features/learn/catalog';
 import { lessonPage } from '@/features/learn/lesson';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { quizData } from '@/features/quiz/quiz-data';
+import { quizNote } from '@/features/quiz/quiz-notes';
 import { QuizRunner } from '@/features/quiz/quiz-runner';
 import { getLesson, modules, signs } from '@/lib/content';
 
@@ -49,6 +50,10 @@ async function Quiz({ params }: Props) {
   if (!found) notFound();
   const { contentModule, lesson, system } = found;
   const href = lessonHref(system, lesson.slug);
+  const published = contentModule.lessons.filter((candidate) => candidate.published);
+  const next = published[published.findIndex((candidate) => candidate.slug === lesson.slug) + 1];
+  const nextLesson = next ? { href: lessonHref(system, next.slug), title: next.title } : null;
+  const note = quizNote(system, contentModule.code);
 
   return (
     <>
@@ -60,8 +65,14 @@ async function Quiz({ params }: Props) {
       <div className="flex max-w-2xl flex-col items-start gap-2">
         <SystemBadge system={system} />
         <h1 className="text-3xl font-bold">Kuis {lesson.title}</h1>
+        {note && <p className="rounded-control border border-warning/60 px-3 py-2 text-sm">{note}</p>}
       </div>
-      <QuizRunner {...quizData(contentModule, signs)} lessonSlug={lesson.slug} lessonHref={href} />
+      <QuizRunner
+        {...quizData(contentModule, signs)}
+        lessonSlug={lesson.slug}
+        lessonHref={href}
+        nextLesson={nextLesson}
+      />
     </>
   );
 }
