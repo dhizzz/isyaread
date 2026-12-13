@@ -115,3 +115,10 @@ export function mergeReviewItem(a: ReviewItem, b: ReviewItem): ReviewItem {
     doneAt: null,
   };
 }
+
+/** A YYYY-MM-DD day in Indonesian, for example "Senin, 14 Desember 2026". */
+export function formatDay(date: string): string {
+  return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
+}

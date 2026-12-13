@@ -2,10 +2,10 @@
 
 import * as actions from '@/features/account/actions';
 import { getMode, setSnapshot } from '@/features/progress/account-store';
-import { markLessonOpened, recordQuiz, setUnderstood } from '@/features/progress/guest-progress';
+import { markLessonOpened, recordQuiz, reviewItems, setUnderstood, withReviewItems } from '@/features/progress/guest-progress';
 import { updateProgress } from '@/features/progress/progress-store';
 import type { QuizGrade, SubmittedAnswer } from '@/features/quiz/grading';
-import { DEFAULT_TIMEZONE, todayIn } from '@/features/review/schedule';
+import { afterReview, DEFAULT_TIMEZONE, todayIn } from '@/features/review/schedule';
 
 /**
  * Every progress write goes through here and lands in the right place: the browser for guests, the server for an
@@ -62,4 +62,32 @@ export async function saveQuiz(lessonSlug: string, answers: SubmittedAnswer[], g
     // A network failure lands here too; the learner can try again.
   }
   return { kind: 'failed', message: 'Hasil kuis belum tersimpan ke akun kamu.', canRetry: true };
+}
+
+export type ReviewSave = { kind: 'saved' } | { kind: 'failed'; message: string };
+
+/**
+ * Saves one review answer (F2-05). For an account the server checks the answer and moves the sign itself; for a
+ * guest the same schedule runs here, in the default zone.
+ */
+export async function saveReview(signSlug: string, answerValue: string, now = new Date()): Promise<ReviewSave> {
+  if (getMode().kind !== 'account') {
+    const saved = updateProgress((progress) => {
+      const item = reviewItems(progress).find((candidate) => candidate.signSlug === signSlug);
+      if (!item) return progress;
+      const next = afterReview(item, answerValue === signSlug, todayIn(DEFAULT_TIMEZONE, now), now);
+      return next === item ? progress : withReviewItems(progress, [next]);
+    });
+    return saved ? { kind: 'saved' } : { kind: 'failed', message: 'Browser ini menolak penyimpanan, jadi jawaban ini tidak tersimpan.' };
+  }
+  try {
+    const result = await actions.submitReview({ promptKey: signSlug, answerValue });
+    if (result.ok) {
+      setSnapshot(result.snapshot);
+      return { kind: 'saved' };
+    }
+  } catch {
+    // A network failure lands here too.
+  }
+  return { kind: 'failed', message: 'Jawaban ini belum tersimpan ke akun kamu.' };
 }

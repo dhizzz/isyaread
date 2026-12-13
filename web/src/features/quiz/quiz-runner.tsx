@@ -200,7 +200,7 @@ function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref, nextLesson }:
       )}
 
       {/* Always mounted, so screen readers announce the feedback when it appears. */}
-      <div aria-live="polite">{result && <Feedback result={result} correctAnswer={correctAnswerText(question, signs)} />}</div>
+      <div aria-live="polite">{result && <Feedback correct={result.correct} correctAnswer={correctAnswerText(question, signs)} />}</div>
 
       <div className="flex flex-wrap items-center gap-3">
         {result ? (
@@ -328,21 +328,21 @@ function correctAnswerText(question: SignQuestion | FingerspellQuestion, signs: 
   return signs[question.sign]?.gloss ?? question.sign;
 }
 
-function Feedback({ result, correctAnswer }: { result: CheckedAnswer; correctAnswer: string }) {
+export function Feedback({ correct, correctAnswer }: { correct: boolean; correctAnswer: string }) {
   // The icon and the words carry the outcome together, never color alone (brief §10).
   return (
-    <p className={`flex items-center gap-2 font-semibold ${result.correct ? 'text-success' : 'text-danger'}`}>
+    <p className={`flex items-center gap-2 font-semibold ${correct ? 'text-success' : 'text-danger'}`}>
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-5 shrink-0 fill-current">
         <path
           fillRule="evenodd"
           d={
-            result.correct
+            correct
               ? 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm3 4.2-1-1-3 3.1-1.4-1.4-1 1 2.4 2.4 4-4.1Z'
               : 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM5.6 4.6l-1 1L7 8l-2.4 2.4 1 1L8 9l2.4 2.4 1-1L9 8l2.4-2.4-1-1L8 7 5.6 4.6Z'
           }
         />
       </svg>
-      {result.correct ? 'Benar.' : `Salah. Jawaban yang benar: ${correctAnswer}.`}
+      {correct ? 'Benar.' : `Salah. Jawaban yang benar: ${correctAnswer}.`}
     </p>
   );
 }
