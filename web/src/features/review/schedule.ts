@@ -100,22 +100,6 @@ export function nextDueDate(items: readonly ReviewItem[], today: string): string
   return later.length === 0 ? null : later.sort()[0]!;
 }
 
-/**
- * Brief §12 merge rule for the queue: of two entries for one sign, keep the lower stage and the nearer date. A sign
- * still in either queue stays in the queue.
- */
-export function mergeReviewItem(a: ReviewItem, b: ReviewItem): ReviewItem {
-  if (a.doneAt !== null && b.doneAt !== null) return a.doneAt <= b.doneAt ? a : b;
-  if (a.doneAt !== null) return b;
-  if (b.doneAt !== null) return a;
-  return {
-    signSlug: a.signSlug,
-    stage: Math.min(a.stage, b.stage) as Stage,
-    dueOn: a.dueOn <= b.dueOn ? a.dueOn : b.dueOn,
-    doneAt: null,
-  };
-}
-
 /** A YYYY-MM-DD day in Indonesian, for example "Senin, 14 Desember 2026". */
 export function formatDay(date: string): string {
   return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(

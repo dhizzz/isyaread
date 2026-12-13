@@ -155,6 +155,14 @@ describe('mergeGuestProgress', () => {
     expect(merged.ok && merged.snapshot.progress.reviews.a).toEqual({ stage: 0, dueOn: '2026-12-14', doneAt: null });
   });
 
+  it('keeps a sign in the queue when one side still waits on it', async () => {
+    const quiz = buildQuiz({ lessons: LESSONS, lessonSlug: 'l1', seed: 'm2' });
+    await service.submitQuiz(deps(ALICE), { lessonSlug: 'l1', answers: answersFor(quiz, 10) });
+    const progress = { ...emptyProgress(), reviews: { a: { stage: 2, dueOn: '2026-12-01', doneAt: '2026-12-05T00:00:00.000Z' } } };
+    const merged = await service.mergeGuestProgress(deps(ALICE), { mergeId: MERGE_ID, progress });
+    expect(merged.ok && merged.snapshot.progress.reviews.a).toEqual({ stage: 0, dueOn: '2026-12-14', doneAt: null });
+  });
+
   it('refuses progress that does not fit the shape', async () => {
     expect(await service.mergeGuestProgress(deps(ALICE), { mergeId: MERGE_ID, progress: { version: 9 } })).toEqual({ ok: false, error: 'invalid_input' });
   });

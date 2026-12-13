@@ -6,7 +6,6 @@ import {
   afterWrong,
   dueCount,
   dueQueue,
-  mergeReviewItem,
   nextDueDate,
   todayIn,
   type ReviewItem,
@@ -93,12 +92,4 @@ describe('review schedule (brief §12 "Jadwal ulang")', () => {
     expect(nextDueDate([], '2026-12-13')).toBeNull();
   });
 
-  it('merges two entries with the lower stage and the nearer date', () => {
-    const a: ReviewItem = { signSlug: 'm', stage: 2, dueOn: '2026-12-15', doneAt: null };
-    const b: ReviewItem = { signSlug: 'm', stage: 1, dueOn: '2026-12-20', doneAt: null };
-    expect(mergeReviewItem(a, b)).toEqual({ signSlug: 'm', stage: 1, dueOn: '2026-12-15', doneAt: null });
-    const done: ReviewItem = { ...a, doneAt: '2026-12-01T00:00:00.000Z' };
-    expect(mergeReviewItem(done, b)).toEqual(b);
-    expect(mergeReviewItem(b, done)).toEqual(b);
-  });
 });
