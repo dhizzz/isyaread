@@ -33,7 +33,7 @@ test.describe('keyboard', () => {
       const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
       expect(outline, `outline on "${order.at(-1)}"`).not.toBe('none');
     }
-    expect(order).toEqual(['Lewati ke konten utama', 'isyaread', 'Belajar', 'Tentang', 'BISINDO', 'SIBI']);
+    expect(order).toEqual(['Lewati ke konten utama', 'isyaread', 'Belajar', 'Progress', 'Tentang', 'BISINDO', 'SIBI']);
   });
 
   test('Enter on a nav link opens the page and marks it as current', async ({ page }) => {
