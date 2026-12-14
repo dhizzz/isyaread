@@ -8,4 +8,15 @@ export default defineConfig([
   globalIgnores(['web/**', 'ml/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
+  {
+    // Plain browser scripts of the F4-01 trial page. TypeScript checks names everywhere else.
+    files: ['scripts/detector-trial/*.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        ['createImageBitmap', 'document', 'navigator', 'performance', 'requestAnimationFrame', 'self', 'setInterval', 'setTimeout', 'window', 'Worker'].map(
+          (name) => [name, 'readonly'],
+        ),
+      ),
+    },
+  },
 ]);

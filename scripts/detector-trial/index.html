@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Percobaan detektor tangan (F4-01)</title>
+    <link rel="stylesheet" href="/trial.css" />
+  </head>
+  <body>
+    <h1>Percobaan detektor tangan (F4-01)</h1>
+    <p>Kamera diproses di browser ini saja. Tidak ada frame yang disimpan atau dikirim.</p>
+    <form id="form">
+      <label>Cara
+        <select id="mode">
+          <option value="main">Thread utama</option>
+          <option value="worker">Worker</option>
+        </select>
+      </label>
+      <label>Delegate
+        <select id="delegate"><option>GPU</option><option>CPU</option></select>
+      </label>
+      <label>Detik <input id="seconds" type="number" min="5" max="600" value="20" /></label>
+      <button>Nyalakan kamera dan ukur</button>
+    </form>
+    <div id="stage"><video id="video" muted playsinline></video><canvas id="overlay" width="640" height="480"></canvas></div>
+    <pre id="result" role="status"></pre>
+    <script type="module" src="/trial.js"></script>
+  </body>
+</html>
