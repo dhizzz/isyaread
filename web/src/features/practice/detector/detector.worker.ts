@@ -1,5 +1,6 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import {
+  HANDEDNESS_SWAP,
   HAND_MODEL_PATH,
   HAND_MODEL_SHA256,
   MIN_DETECTION,
@@ -8,7 +9,7 @@ import {
   NUM_HANDS,
   WASM_PATH,
 } from '@/features/practice/config';
-import type { Delegate, DetectorErrorCode, DetectorRequest, DetectorResponse, Hand } from '@/features/practice/detector/protocol';
+import type { Delegate, DetectorErrorCode, DetectorRequest, DetectorResponse } from '@/features/practice/detector/protocol';
 
 // Runs MediaPipe away from the page, so buttons keep answering while it loads and detects (U49). Frames arrive as
 // bitmaps, are read once, and are closed; nothing here stores or sends them. MediaPipe tries to send usage metrics to
@@ -86,17 +87,21 @@ async function load(): Promise<Delegate> {
   }
 }
 
-function detect(detector: HandLandmarker, bitmap: ImageBitmap, tMs: number): Hand[] {
+function detect(detector: HandLandmarker, bitmap: ImageBitmap, tMs: number): DetectorResponse {
   try {
+    const { width: imageWidth, height: imageHeight } = bitmap;
+    const startedAt = performance.now();
     const { landmarks, handedness } = detector.detectForVideo(bitmap, tMs);
-    return landmarks.map((points, index) => {
+    const detectMs = performance.now() - startedAt;
+    const hands = landmarks.map((points, index) => {
       const side = handedness[index]?.[0];
       return {
         landmarks: points.map(({ x, y, z }) => ({ x, y, z })),
-        handedness: side?.categoryName === 'Left' ? 'Left' : 'Right',
+        handedness: (side?.categoryName === 'Left') !== HANDEDNESS_SWAP ? ('Left' as const) : ('Right' as const),
         handednessScore: side?.score ?? 0,
       };
     });
+    return { type: 'detected', frame: { tMs, imageWidth, imageHeight, hands }, detectMs };
   } finally {
     bitmap.close();
   }
@@ -105,7 +110,7 @@ function detect(detector: HandLandmarker, bitmap: ImageBitmap, tMs: number): Han
 self.onmessage = async ({ data }: MessageEvent<DetectorRequest>) => {
   try {
     if (data.type === 'load') reply({ type: 'loaded', delegate: await load() });
-    else if (landmarker) reply({ type: 'detected', hands: detect(landmarker, data.bitmap, data.tMs) });
+    else if (landmarker) reply(detect(landmarker, data.bitmap, data.tMs));
   } catch (error) {
     reply({ type: 'failed', code: error instanceof LoadError ? error.code : 'ASSET_FAILED', reason: String(error) });
   }

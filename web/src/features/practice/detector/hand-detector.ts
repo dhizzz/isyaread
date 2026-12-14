@@ -1,5 +1,5 @@
 import { ASSET_RETRY_DELAYS_MS } from '@/features/practice/config';
-import type { Delegate, DetectorErrorCode, DetectorRequest, DetectorResponse, Hand } from '@/features/practice/detector/protocol';
+import type { Delegate, DetectorErrorCode, DetectorRequest, DetectorResponse, FrameResult } from '@/features/practice/detector/protocol';
 
 export class DetectorError extends Error {
   readonly code: DetectorErrorCode;
@@ -11,10 +11,13 @@ export class DetectorError extends Error {
   }
 }
 
+/** `detectMs` is MediaPipe alone; `totalMs` adds copying the frame and the trip to the worker and back. */
+export type Detection = { frame: FrameResult; detectMs: number; totalMs: number };
+
 export type HandDetector = {
   delegate: Delegate;
   /** One frame at a time: wait for the answer before sending the next. */
-  detect(video: HTMLVideoElement, tMs: number): Promise<Hand[]>;
+  detect(video: HTMLVideoElement, tMs: number): Promise<Detection>;
   close(): void;
 };
 
@@ -49,9 +52,11 @@ async function startDetector(signal: AbortSignal, newWorker: () => WorkerLike): 
       delegate: loaded.delegate,
       close,
       async detect(video, tMs) {
+        const startedAt = performance.now();
         const bitmap = await createImageBitmap(video);
         const answer = await ask({ type: 'detect', bitmap, tMs }, [bitmap]);
-        return answer.type === 'detected' ? answer.hands : [];
+        if (answer.type !== 'detected') throw new DetectorError('ASSET_FAILED', answer.type);
+        return { frame: answer.frame, detectMs: answer.detectMs, totalMs: performance.now() - startedAt };
       },
     };
   } catch (error) {
