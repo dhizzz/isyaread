@@ -6,7 +6,7 @@ const lesson = firstPublishedLesson('bisindo');
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
 const SIGN_PAGES = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).slice(0, 1).map((sign) => `/kamus/${system}/${sign.slug}`));
 const QUIZ_PAGES = LESSONS.slice(0, 1).map((path) => `${path}/kuis`);
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, ...QUIZ_PAGES, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/ulang', '/progress', '/tentang', '/privasi', '/masuk', '/akun'];
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, ...QUIZ_PAGES, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/ulang', '/progress', '/latihan', '/tentang', '/privasi', '/masuk', '/akun'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 /** Collects every CSP violation the page reports, from before its first script runs. */

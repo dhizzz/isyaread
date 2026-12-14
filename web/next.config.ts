@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { HAND_MODEL_PATH, WASM_PATH } from './src/features/practice/config.ts';
 import { securityHeaders } from './src/lib/security-headers.ts';
 import { supabaseEnv } from './src/lib/supabase/env.ts';
 
@@ -15,7 +16,13 @@ const nextConfig: NextConfig = {
   // Every route, static files included (brief §18, U30). Headers are read when the server starts: restart
   // `pnpm dev` after changing security-headers.ts.
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders({ dev: process.env.NODE_ENV === 'development' }) }];
+    // Files whose address carries a version never change, so a second visit does not download them again (brief §14).
+    const immutable = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+    return [
+      { source: '/:path*', headers: securityHeaders({ dev: process.env.NODE_ENV === 'development' }) },
+      { source: HAND_MODEL_PATH, headers: immutable },
+      { source: `${WASM_PATH}/:file(vision_wasm_internal\\.js|vision_wasm_internal\\.wasm)`, headers: immutable },
+    ];
   },
   turbopack: {
     rules: {

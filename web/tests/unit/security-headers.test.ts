@@ -44,7 +44,7 @@ describe('security headers', () => {
     const policy = contentSecurityPolicy({ dev: false });
 
     expect(policy).not.toMatch(/\n/);
-    expect(policy.startsWith("default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com;")).toBe(
+    expect(policy.startsWith("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.youtube.com;")).toBe(
       true,
     );
     expect(policy.endsWith("frame-ancestors 'none'")).toBe(true);
