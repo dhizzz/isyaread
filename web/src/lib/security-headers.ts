@@ -12,16 +12,19 @@ type Options = {
 
 /**
  * CSP directives in the order they are sent (brief §18, decision U30). Each entry lists only what the app loads today;
- * Supabase, the camera model, and its workers add their sources in the tickets that bring them.
+ * Supabase adds its source in the ticket that needs it.
  */
 export function cspDirectives({ dev }: Options): [string, string[]][] {
   return [
     ['default-src', ["'self'"]],
     // 'unsafe-inline' covers the inline scripts that carry the React Server Components payload. A nonce would make
     // every page dynamic, which Partial Prerendering does not allow, and the scripts differ per page, so no fixed hash.
-    ['script-src', ["'self'", "'unsafe-inline'", 'https://www.youtube.com', ...(dev ? ["'unsafe-eval'"] : [])]],
+    // 'wasm-unsafe-eval' lets the hand detector run WebAssembly (U49). It is sent for every page, because a page opened
+    // through a link keeps the policy of the page the visit started on.
+    ['script-src', ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'https://www.youtube.com', ...(dev ? ["'unsafe-eval'"] : [])]],
     ...(dev ? [['style-src', ["'self'", "'unsafe-inline'"]] satisfies [string, string[]]] : []),
     ['frame-src', ['https://www.youtube-nocookie.com']],
+    // Keeping this at 'self' also blocks the usage metrics MediaPipe sends to Google (U49).
     ['connect-src', ["'self'"]],
     ['object-src', ["'none'"]],
     ['base-uri', ["'none'"]],

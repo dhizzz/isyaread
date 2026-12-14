@@ -22,7 +22,7 @@ if (!values.model || !Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const page = path.join(import.meta.dirname, 'detector-trial');
-const mediapipe = path.join(import.meta.dirname, '..', 'node_modules', '@mediapipe', 'tasks-vision');
+const mediapipe = path.join(import.meta.dirname, '..', 'web', 'node_modules', '@mediapipe', 'tasks-vision');
 const JS = 'text/javascript; charset=utf-8';
 
 // Only these files are served, so no path from the request ever reaches the disk.

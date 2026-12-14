@@ -63,6 +63,12 @@ Dipasang 2026-12-12 di F1-08 (U32). Keduanya versi `latest` di npm saat itu.
 | @supabase/ssr | 0.12.7 | Klien Supabase di server yang menyimpan sesi di cookie: login Google dengan PKCE, penyegaran sesi di `proxy.ts`, dan keluar (brief bagian 7 dan 17). Dipakai sesuai panduan Supabase untuk Next.js | `@supabase/auth-helpers-nextjs`, yang menurut README `@supabase/ssr` sudah usang dan digantikan paket ini. Klien REST Auth buatan sendiri. Ditolak karena PKCE, penyegaran token, dan pemecahan cookie harus ditulis dan diuji ulang |
 | @supabase/supabase-js | 2.120.0 | Peer wajib `@supabase/ssr` (`^2.114.0`). Juga dipakai untuk membaca tabel `profiles` | Tidak ada |
 
+Dipasang 2026-12-14 di F4-01 dan F4-02 (U49, U50).
+
+| Paket | Versi | Alasan | Alternatif yang dipertimbangkan |
+| --- | --- | --- | --- |
+| @mediapipe/tasks-vision | 1.3.0 | Membaca 21 titik tangan dari kamera di browser (brief bagian 7 dan 14). Versinya dijaga sama dengan `mediapipe` di `ml/`, jadi keduanya dinaikkan bersamaan. `scripts/copy-wasm.mjs` menyalin berkas WASM-nya ke `web/public/mediapipe/` sebelum `dev` dan `build` | 1.4.0, versi terbaru. Ditunda sampai sisi Python ikut naik |
+
 ## GitHub Actions
 
 Di-pin per SHA commit dari rilis terbaru pada 2026-12-11. Input yang dipakai dicek dari `action.yml` di commit itu.

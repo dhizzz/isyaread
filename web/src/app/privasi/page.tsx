@@ -23,7 +23,7 @@ function Key({ name }: { name: string }) {
   return <code className="text-sm [overflow-wrap:anywhere]">{name}</code>;
 }
 
-// Brief §18 inventory, limited to what exists today. Update this page when the webcam arrives (phase 4).
+// Brief §18 inventory, limited to what exists today. Update this page when webcam sessions save results (F4-12).
 const ROWS: Row[] = [
   {
     data: 'Progress belajar tanpa akun: pelajaran yang pernah dibuka dan skor terbaiknya, isyarat yang ditandai Sudah paham, 20 kuis terakhir, hitungan salah per isyarat, dan antrean ulang',
@@ -179,8 +179,14 @@ export default function PrivacyPage() {
 
       <Section id="kamera" title="Kamera">
         <p>
-          Latihan huruf lewat kamera belum tersedia. Saat hadir, kamera baru menyala setelah tombolnya ditekan, dan
-          gambarnya diproses di perangkat ini. Gambar kamera tidak dikirim, disimpan, atau dicatat di server.
+          Kamera hanya dipakai di halaman Cek kamera. Kamera baru menyala setelah tombolnya ditekan, dan mati saat kamu
+          menekan Matikan kamera atau meninggalkan halaman itu. Gambarnya diproses di perangkat ini, lalu dibuang begitu
+          gambar berikutnya datang. Gambar kamera tidak dikirim, disimpan, atau dicatat di server. Latihan hurufnya
+          sendiri belum tersedia.
+        </p>
+        <p>
+          Titik tangan dibaca dengan MediaPipe buatan Google, yang berkasnya disajikan dari situs ini. MediaPipe mencoba
+          mengirim metrik pemakaian ke Google. Situs ini memblokir pengiriman itu lewat aturan keamanan browser.
         </p>
       </Section>
 

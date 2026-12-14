@@ -75,7 +75,7 @@ export const OTHER_CREDITS: readonly OtherCredit[] = [
     license: 'Apache-2.0',
     licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0',
     url: 'https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full',
-    use: 'Mendeteksi titik tangan pada gambar dataset saat audit data, dan nanti di latihan webcam',
+    use: 'Mendeteksi titik tangan pada gambar dataset saat audit data, dan pada gambar kamera di halaman Cek kamera',
   },
 ];
 
