@@ -34,7 +34,9 @@ numpy==2.5.5
     #   mediapipe
     #   opencv-contrib-python
 opencv-contrib-python==5.1.0.95
-    # via mediapipe
+    # via
+    #   isyarat-ml
+    #   mediapipe
 packaging==26.4
     # via
     #   matplotlib

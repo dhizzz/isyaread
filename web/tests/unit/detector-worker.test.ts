@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HAND_MODEL_PATH } from '@/features/practice/config';
+import { HANDEDNESS_SWAP, HAND_MODEL_PATH } from '@/features/practice/config';
 
 // The worker's own choices, with MediaPipe replaced. The real library runs in tests/e2e/camera.spec.ts.
 const { createFromOptions } = vi.hoisted(() => ({ createFromOptions: vi.fn() }));
@@ -22,10 +22,12 @@ function webGl(available: boolean) {
   );
 }
 
+const send = (data: unknown) => (self.onmessage as unknown as (event: { data: unknown }) => Promise<void>)({ data });
+
 async function load() {
   const post = vi.spyOn(self, 'postMessage').mockImplementation(() => {});
   await import('@/features/practice/detector/detector.worker');
-  await (self.onmessage as unknown as (event: { data: unknown }) => Promise<void>)({ data: { type: 'load' } });
+  await send({ type: 'load' });
   return post.mock.calls[0]?.[0] as unknown;
 }
 
@@ -69,6 +71,33 @@ describe('detector worker', () => {
 
     expect(await load()).toEqual({ type: 'loaded', delegate: 'GPU' });
     expect(fetchModel.mock.calls.map(([, options]) => (options as RequestInit).cache)).toEqual(['default', 'reload']);
+  });
+
+  it('answers with the size of the raw frame and the hand of the person, and closes the picture', async () => {
+    await load();
+    const points = Array.from({ length: 21 }, () => ({ x: 0.25, y: 0.5, z: 0, visibility: 0 }));
+    landmarker.detectForVideo.mockReturnValueOnce({ landmarks: [points], handedness: [[{ categoryName: 'Left', score: 0.9 }]] } as never);
+    const bitmap = { width: 640, height: 480, close: vi.fn() };
+    const post = vi.mocked(self.postMessage);
+    await send({ type: 'detect', bitmap, tMs: 40 });
+
+    expect(post.mock.lastCall?.[0]).toEqual({
+      type: 'detected',
+      detectMs: expect.any(Number) as number,
+      frame: {
+        tMs: 40,
+        imageWidth: 640,
+        imageHeight: 480,
+        hands: [
+          {
+            landmarks: Array.from({ length: 21 }, () => ({ x: 0.25, y: 0.5, z: 0 })),
+            handedness: HANDEDNESS_SWAP ? 'Right' : 'Left',
+            handednessScore: 0.9,
+          },
+        ],
+      },
+    });
+    expect(bitmap.close).toHaveBeenCalled();
   });
 
   it('refuses a model with the wrong checksum', async () => {

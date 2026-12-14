@@ -2,8 +2,16 @@ import type { PracticeErrorCode } from '@/features/practice/errors';
 
 export type Landmark = { x: number; y: number; z: number };
 
-/** One hand, in the shape of brief §7 `FrameResult`. Coordinates are 0..1 on the raw, unmirrored frame. */
-export type Hand = { landmarks: Landmark[]; handedness: 'Left' | 'Right'; handednessScore: number };
+export type Handedness = 'Left' | 'Right';
+
+/**
+ * One hand (brief §7). Coordinates are 0..1 on the raw, unmirrored frame; `handedness` is the hand of the person, after
+ * HANDEDNESS_SWAP.
+ */
+export type Hand = { landmarks: Landmark[]; handedness: Handedness; handednessScore: number };
+
+/** Everything read from one camera frame (brief §7). Holds points only, never the picture. */
+export type FrameResult = { tMs: number; imageWidth: number; imageHeight: number; hands: Hand[] };
 
 export type Delegate = 'GPU' | 'CPU';
 
@@ -13,5 +21,5 @@ export type DetectorRequest = { type: 'load' } | { type: 'detect'; bitmap: Image
 
 export type DetectorResponse =
   | { type: 'loaded'; delegate: Delegate }
-  | { type: 'detected'; hands: Hand[] }
+  | { type: 'detected'; frame: FrameResult; detectMs: number }
   | { type: 'failed'; code: DetectorErrorCode; reason: string };

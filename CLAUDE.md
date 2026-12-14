@@ -38,6 +38,7 @@ pnpm test               uji Vitest, semua project (--project scripts|web untuk s
 pnpm typecheck          cek tipe akar dan web (web: next typegen lalu tsc)
 pnpm lint               ESLint akar (scripts/, content/) dan web/
 pnpm dev                server dev web di http://localhost:3000
+                        lab kamera (hanya di dev): http://localhost:3000/lab/kamera
 pnpm build              build produksi web (validasi konten dulu; konten rusak menggagalkan build)
 pnpm e2e                Playwright di build produksi (jalankan pnpm build dulu; sekali: pnpm --filter @isyaread/web exec playwright install chromium)
 pnpm check:videos       cek video YouTube di content/ (exit 1 rusak, 2 tidak bisa dicek; --id <ID> untuk kandidat)
@@ -53,6 +54,8 @@ uv pip compile requirements.in --universal --python-version 3.12 -o requirements
 .venv/bin/python -m isyarat_ml.assets   unduh model Hand Landmarker, SHA-256 dicek
 .venv/bin/python -m isyarat_ml.audit --system sibi|bisindo
                                         audit dataset di data/raw/ -> reports/audit/<sistem>.md
+.venv/bin/python -m isyarat_ml.handedness --hand right|left
+                                        cek label tangan MediaPipe lewat webcam (gambar tidak disimpan)
 .venv/bin/pytest                        uji Python
 
 Dokumentasi Next.js yang cocok dengan versi terpasang ada di web/node_modules/next/dist/docs/.
