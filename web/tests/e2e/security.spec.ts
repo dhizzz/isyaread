@@ -5,7 +5,8 @@ import { EMBED_HOST, fakeYouTube } from './fake-youtube';
 const lesson = firstPublishedLesson('bisindo');
 const LESSONS = ['bisindo', 'sibi'].flatMap(publishedLessonPaths);
 const SIGN_PAGES = ['bisindo', 'sibi'].flatMap((system) => signsOnDisk(system).slice(0, 1).map((sign) => `/kamus/${system}/${sign.slug}`));
-const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/tentang', '/privasi', '/masuk'];
+const QUIZ_PAGES = LESSONS.slice(0, 1).map((path) => `${path}/kuis`);
+const PAGES = ['/', '/belajar', '/belajar/bisindo', '/belajar/sibi', ...LESSONS, ...QUIZ_PAGES, '/kamus', '/kamus?q=a&jenis=letter', ...SIGN_PAGES, '/ulang', '/progress', '/tentang', '/privasi', '/masuk', '/akun'];
 const NOT_FOUND = '/alamat-yang-tidak-ada';
 
 /** Collects every CSP violation the page reports, from before its first script runs. */
@@ -23,7 +24,7 @@ async function violations(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __cspViolations: string[] }).__cspViolations);
 }
 
-test('every response carries the brief §18 headers, with the CSP in report-only mode', async ({ request }) => {
+test('every response carries the brief §18 headers, with the CSP enforced', async ({ request }) => {
   for (const path of ['/', lesson?.path ?? '/belajar', NOT_FOUND]) {
     const headers = (await request.get(path)).headers();
 
@@ -31,8 +32,8 @@ test('every response carries the brief §18 headers, with the CSP in report-only
     expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin');
     expect(headers['x-content-type-options'], path).toBe('nosniff');
     expect(headers['x-frame-options'], path).toBe('DENY');
-    expect(headers['content-security-policy-report-only'], path).toContain("default-src 'self'");
-    expect(headers['content-security-policy'], path).toBeUndefined();
+    expect(headers['content-security-policy'], path).toContain("default-src 'self'");
+    expect(headers['content-security-policy-report-only'], path).toBeUndefined();
   }
 });
 

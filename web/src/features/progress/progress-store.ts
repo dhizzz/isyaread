@@ -26,3 +26,8 @@ export function updateProgress(change: (progress: GuestProgress) => GuestProgres
 }
 
 export const subscribeProgress = subscribeStored;
+
+/** Removes this browser's guest progress, after it has moved into an account (F2-07). */
+export function clearProgress(): boolean {
+  return writeStored(NAME, null);
+}

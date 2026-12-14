@@ -5,16 +5,17 @@ import { useEffect, useRef, useState } from 'react';
 import { SourceCredit } from '@/components/source-credit';
 import {
   clipOf,
-  clipStep,
   embedUrl,
   formatSpeed,
+  insideClip,
   playerErrorKind,
+  sequenceStep,
   shouldSeekBeforePlay,
   supportedSpeeds,
   watchUrl,
   type Clip,
 } from '@/features/learn/player/clip';
-import { CLIP_POLL_MS, PLAYBACK_SPEEDS, PLAYER_LOAD_TIMEOUT_MS } from '@/features/learn/player/config';
+import { CLIP_POLL_MS, PLAYBACK_SPEEDS, PLAYER_LOAD_TIMEOUT_MS, SEEK_SETTLE_POLLS } from '@/features/learn/player/config';
 import { loadYouTubeApi, type YouTubePlayer } from '@/features/learn/player/youtube-api';
 import { playerShortcut } from '@/features/learn/shortcuts';
 
@@ -24,6 +25,11 @@ type Props = {
   showCredit?: boolean;
   /** R replays and 1 2 3 change speed, from anywhere on the page (brief §9). Only one player per page should set it. */
   keyboardShortcuts?: boolean;
+  /**
+   * What the buttons call the video, in place of "isyarat <gloss>". A quiz passes something neutral, since the gloss
+   * is the answer.
+   */
+  label?: string;
 };
 
 type Status =
@@ -58,14 +64,19 @@ const PANEL = 'pointer-events-auto absolute inset-0 flex flex-col items-center j
  * Plays one sign as a clip of its YouTube video, with repeat and slow speeds (brief US-03).
  * Nothing loads from YouTube until the visitor presses play (brief §18).
  */
-export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false }: Props) {
+export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false, label }: Props) {
   const clip = clipOf(sign.video);
   return (
     // The container makes cqw in MEDIA_BOX mean this player's width.
     <div className="@container flex w-full flex-col gap-3">
       {/* One player per video: switching signs within it seeks, and a different video starts over from the preview. */}
       {clip ? (
-        <ClipPlayer key={clip.youtubeId} clip={clip} gloss={sign.gloss} keyboardShortcuts={keyboardShortcuts} />
+        <ClipPlayer
+          key={clip.youtubeId}
+          clips={[clip]}
+          label={label ?? `isyarat ${sign.gloss}`}
+          keyboardShortcuts={keyboardShortcuts}
+        />
       ) : (
         <NoVideo />
       )}
@@ -74,7 +85,45 @@ export function SignPlayer({ sign, showCredit = true, keyboardShortcuts = false 
   );
 }
 
-function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: string; keyboardShortcuts: boolean }) {
+type SequenceProps = {
+  /** Cuts of one video, played in order (see sequenceOf). */
+  clips: readonly Clip[];
+  /** What the buttons call the video; neutral in a quiz, where the spelled word is the answer. */
+  label: string;
+};
+
+/** Several clips of one video in a row, such as the letters of a fingerspelled word (brief §12). */
+export function SequencePlayer({ clips, label }: SequenceProps) {
+  const first = clips[0];
+  return (
+    <div className="@container flex w-full flex-col gap-3">
+      {first ? <ClipPlayer key={first.youtubeId} clips={clips} label={label} keyboardShortcuts={false} /> : <NoVideo />}
+    </div>
+  );
+}
+
+/** Identity of a list of cuts, so a re-render with equal clips does not restart playback. */
+const clipsKey = (clips: readonly Clip[]) => clips.map((clip) => `${clip.startSec}-${clip.endSec}`).join(',');
+
+type ClipPlayerProps = { clips: readonly Clip[]; label: string; keyboardShortcuts: boolean };
+
+/**
+ * Which clip of the list is playing; only the player's own steps move it. settling counts the polls left to wait after
+ * a seek between clips until the position has arrived (see insideClip and SEEK_SETTLE_POLLS).
+ */
+type Cursor = { clips: readonly Clip[]; index: number; settling: number };
+
+function currentClip(cursor: Cursor): Clip {
+  return cursor.clips[cursor.index] ?? cursor.clips[0]!;
+}
+
+function seekToClip(player: YouTubePlayer, cursor: Cursor, index: number) {
+  cursor.index = index;
+  cursor.settling = cursor.clips.length > 1 ? SEEK_SETTLE_POLLS : 0;
+  player.seekTo(currentClip(cursor).startSec, true);
+}
+
+function ClipPlayer({ clips, label, keyboardShortcuts }: ClipPlayerProps) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [playing, setPlaying] = useState(false);
@@ -86,11 +135,11 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
   // Player events fire long after the render that set them up, so they read the latest values through refs.
-  const clipRef = useRef(clip);
+  const cursorRef = useRef<Cursor>({ clips, index: 0, settling: 0 });
   const autoRepeatRef = useRef(autoRepeat);
   const mutedRef = useRef(muted);
   const chosenSpeedRef = useRef(1);
-  const appliedClipRef = useRef<Clip | null>(null);
+  const appliedKeyRef = useRef<string | null>(null);
   const primaryActionRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef(false);
 
@@ -100,16 +149,17 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
   }, [autoRepeat, muted]);
 
   // A new sign from the same video seeks the running player instead of loading another one.
+  const key = clipsKey(clips);
   useEffect(() => {
-    clipRef.current = clip;
+    cursorRef.current.clips = clips;
     const player = playerRef.current;
-    const applied = appliedClipRef.current;
-    if (!player || status.kind !== 'ready') return;
-    if (applied && applied.startSec === clip.startSec && applied.endSec === clip.endSec) return;
-    appliedClipRef.current = clip;
-    player.seekTo(clip.startSec, true);
+    if (!player || status.kind !== 'ready' || appliedKeyRef.current === key) return;
+    appliedKeyRef.current = key;
+    seekToClip(player, cursorRef.current, 0);
     player.playVideo();
-  }, [clip, status.kind]);
+    // clips is read through its key, so a new array with the same cuts does not restart playback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, status.kind]);
 
   useEffect(() => {
     if (attempt === 0) return;
@@ -125,7 +175,7 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
     // The IFrame API removes its iframe on destroy(), so the iframe is built here rather than rendered by React,
     // which would otherwise try to remove a node that is already gone.
     const iframe = document.createElement('iframe');
-    iframe.src = embedUrl(clipRef.current, window.location.origin);
+    iframe.src = embedUrl(currentClip(cursorRef.current), window.location.origin);
     // Generic on purpose: the iframe outlives sign changes within the same video.
     iframe.title = 'Pemutar video isyarat dari YouTube';
     iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
@@ -142,10 +192,18 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
       if (poll !== undefined) return;
       // endSeconds stops working after any seekTo (IFrame API reference), so the cut is enforced here.
       poll = window.setInterval(() => {
-        const current = clipRef.current;
-        const step = clipStep(target.getCurrentTime(), current, autoRepeatRef.current);
-        if (step === 'restart') target.seekTo(current.startSec, true);
-        else if (step === 'stop') target.pauseVideo();
+        const cursor = cursorRef.current;
+        const position = target.getCurrentTime();
+        if (cursor.settling > 0) {
+          if (insideClip(position, currentClip(cursor))) cursor.settling = 0;
+          else {
+            cursor.settling -= 1;
+            return;
+          }
+        }
+        const step = sequenceStep(position, cursor.clips, cursor.index, autoRepeatRef.current);
+        if (step.kind === 'seek') seekToClip(target, cursorRef.current, step.index);
+        else if (step.kind === 'stop') target.pauseVideo();
       }, CLIP_POLL_MS);
     };
     const fail = (next: Status) => {
@@ -170,13 +228,13 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
               if (cancelled || failed) return;
               window.clearTimeout(readyTimer);
               playerRef.current = target;
-              appliedClipRef.current = clipRef.current;
+              appliedKeyRef.current = clipsKey(cursorRef.current.clips);
               // Muted by default: the signs are visual, a looping soundtrack gets in the way, and muted playback is
               // the case browsers least often block.
               if (mutedRef.current) target.mute();
               else target.unMute();
               if (chosenSpeedRef.current !== 1) target.setPlaybackRate(chosenSpeedRef.current);
-              target.seekTo(clipRef.current.startSec, true);
+              seekToClip(target, cursorRef.current, 0);
               target.playVideo();
               setSpeeds(supportedSpeeds(target.getAvailablePlaybackRates()));
               setSpeed(target.getPlaybackRate());
@@ -189,7 +247,11 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
               if (isPlaying) startPolling(target);
               else stopPolling();
               // A clip that ends with the video reaches ENDED before the poll sees its end.
-              if (data === api.PlayerState.ENDED && autoRepeatRef.current) target.seekTo(clipRef.current.startSec, true);
+              if (data === api.PlayerState.ENDED) {
+                const { clips: list, index } = cursorRef.current;
+                const step = sequenceStep(Number.POSITIVE_INFINITY, list, index, autoRepeatRef.current);
+                if (step.kind === 'seek') seekToClip(target, cursorRef.current, step.index);
+              }
             },
             // setPlaybackRate is only a suggestion, so the buttons show the rate the player reports.
             onPlaybackRateChange: ({ data }) => {
@@ -226,7 +288,7 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
       if (!shortcut || !player) return;
       event.preventDefault();
       if (shortcut.type === 'replay') {
-        player.seekTo(clipRef.current.startSec, true);
+        seekToClip(player, cursorRef.current, 0);
         player.playVideo();
         return;
       }
@@ -260,13 +322,14 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
       player.pauseVideo();
       return;
     }
-    if (shouldSeekBeforePlay(player.getCurrentTime(), clip)) player.seekTo(clip.startSec, true);
+    // Outside the current clip (stopped at the end, or moved away) the whole list starts over.
+    if (shouldSeekBeforePlay(player.getCurrentTime(), currentClip(cursorRef.current))) seekToClip(player, cursorRef.current, 0);
     player.playVideo();
   };
   const replay = () => {
     const player = playerRef.current;
     if (!player) return;
-    player.seekTo(clip.startSec, true);
+    seekToClip(player, cursorRef.current, 0);
     player.playVideo();
   };
   const chooseSpeed = (next: number) => {
@@ -294,7 +357,7 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
             <div className={PANEL}>
               <button type="button" onClick={start} className={PRIMARY_BUTTON}>
                 <PlayIcon />
-                Putar video isyarat {gloss}
+                Putar video {label}
               </button>
               <p className="max-w-sm text-sm text-muted">
                 Video ditayangkan dari YouTube. Pemutarnya baru dimuat setelah tombol ini ditekan.
@@ -303,7 +366,7 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
           )}
           {status.kind === 'loading' && (
             <div className={PANEL}>
-              <p>Memuat video isyarat {gloss}…</p>
+              <p>Memuat video {label}…</p>
             </div>
           )}
           {status.kind === 'error' && (
@@ -313,14 +376,14 @@ function ClipPlayer({ clip, gloss, keyboardShortcuts }: { clip: Clip; gloss: str
                 <button ref={setPrimaryAction} type="button" onClick={start} className={PRIMARY_BUTTON}>
                   Coba lagi
                 </button>
-                <WatchLink clip={clip} />
+                <WatchLink clip={clips[0]!} />
               </div>
             </div>
           )}
           {status.kind === 'unavailable' && (
             <div className={PANEL}>
               <p className="max-w-md">{MESSAGES.unavailable}</p>
-              <WatchLink clip={clip} ref={setPrimaryAction} />
+              <WatchLink clip={clips[0]!} ref={setPrimaryAction} />
             </div>
           )}
         </div>

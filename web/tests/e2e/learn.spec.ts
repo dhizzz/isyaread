@@ -15,7 +15,8 @@ test.describe('learn', () => {
   for (const system of ['bisindo', 'sibi']) {
     test(`the ${system} page lists its modules, linking published lessons only`, async ({ page }) => {
       const modules = modulesOnDisk(system);
-      await page.goto(`/belajar/${system}`);
+      // Demo mode opens every lesson, so each published one has its link (locks are the next test).
+      await page.goto(`/belajar/${system}?demo=1`);
 
       if (modules.length === 0) {
         await expect(page.getByText(/belum tersedia/)).toBeVisible();
@@ -37,6 +38,28 @@ test.describe('learn', () => {
       await expect(page.getByText('Segera hadir', { exact: true })).toHaveCount(unpublished);
     });
   }
+
+  test('a lesson stays locked until the lesson before it is passed', async ({ page }) => {
+    const lessons = (modulesOnDisk('bisindo')[0]?.lessons ?? []).filter((lesson) => lesson.published);
+    test.skip(lessons.length < 2, 'needs two published lessons in the first BISINDO module');
+    const [first, second] = lessons as [(typeof lessons)[0], (typeof lessons)[0]];
+    const card = (title: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3, name: title, exact: true }) });
+
+    await page.goto('/belajar/bisindo');
+    await expect(card(first.title).getByText('Terbuka')).toBeVisible();
+    await expect(card(second.title).getByText('Terkunci', { exact: true })).toBeVisible();
+    await expect(card(second.title).getByText(`Lulus kuis ${first.title} untuk membuka pelajaran ini.`)).toBeVisible();
+    await expect(page.getByRole('link', { name: second.title, exact: true })).toHaveCount(0);
+
+    await page.evaluate((slug) => {
+      const at = new Date().toISOString();
+      const progress = { lessons: { [slug]: { status: 'passed', updatedAt: at, bestScore: 9 } }, signs: {} };
+      window.localStorage.setItem('isyarat:v1:progress', JSON.stringify(progress));
+    }, first.slug);
+    await page.reload();
+    await expect(card(first.title).getByText('Lulus', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: second.title, exact: true })).toHaveAttribute('href', `/belajar/bisindo/${second.slug}`);
+  });
 
   test('the chosen system is remembered and shown in the header after a reload', async ({ page }) => {
     await page.goto('/belajar/sibi');
