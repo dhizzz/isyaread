@@ -11,7 +11,7 @@ export const MIN_PRESENCE = 0.5;
 export const MIN_TRACKING = 0.5;
 /**
  * Whether MediaPipe names the hands the wrong way round on the raw frame (brief §14). The worker applies it, so the
- * rest of the app always sees the hand of the person. Not decided yet: the value waits for the test in /lab/kamera.
+ * rest of the app always sees the hand of the person. Decided with the test in /lab/kamera on a real camera (U51).
  */
 export const HANDEDNESS_SWAP = false;
 
