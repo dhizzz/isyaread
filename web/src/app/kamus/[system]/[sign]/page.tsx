@@ -10,6 +10,7 @@ import { categoryLabel, counterpart, entryHref, TYPE_LABEL } from '@/features/di
 import { SignComparison } from '@/features/dictionary/sign-comparison';
 import { SignInfo } from '@/features/learn/sign-info';
 import { SYSTEM_INFO } from '@/features/learn/systems';
+import { ReportForm } from '@/features/report/report-form';
 import { getModules, getSign, signs } from '@/lib/content';
 import { pageMetadata } from '@/lib/site';
 
@@ -77,6 +78,7 @@ async function SignDetail({ params }: Props) {
       <div className="max-w-2xl">
         <SignInfo sign={sign} />
       </div>
+      <ReportForm signSlug={sign.slug} gloss={sign.gloss} />
       {siblings.map((group) => (
         <section key={group.code} aria-labelledby={`modul-${group.code}`} className="flex max-w-2xl flex-col gap-2">
           <h2 id={`modul-${group.code}`} className="text-xl font-semibold">

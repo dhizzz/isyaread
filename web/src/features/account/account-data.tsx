@@ -71,7 +71,7 @@ export function AccountData() {
         <h2 id="unduh-data" className="text-2xl font-semibold">
           Unduh data
         </h2>
-        <p>Satu berkas JSON berisi profil, progress pelajaran, tanda paham, riwayat kuis beserta jawabannya, dan antrean ulang akun ini.</p>
+        <p>Satu berkas JSON berisi profil, progress pelajaran, tanda paham, riwayat kuis beserta jawabannya, antrean ulang, dan laporan isyarat dari akun ini.</p>
         <button type="button" onClick={onExport} aria-disabled={exportState.kind === 'working'} className={SECONDARY}>
           {exportState.kind === 'working' ? 'Menyiapkan berkas…' : 'Unduh data saya'}
         </button>

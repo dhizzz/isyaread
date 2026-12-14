@@ -9,7 +9,7 @@ import { addUser, as, migratedDatabase } from './supabase-db';
 const ALICE = '11111111-1111-4111-8111-111111111111';
 const BOB = '22222222-2222-4222-8222-222222222222';
 
-const PROGRESS_TABLES = ['lesson_progress', 'sign_marks', 'quiz_attempts', 'quiz_answers', 'review_items', 'guest_merges'] as const;
+const PROGRESS_TABLES = ['lesson_progress', 'sign_marks', 'quiz_attempts', 'quiz_answers', 'review_items', 'guest_merges', 'sign_reports'] as const;
 const USER_TABLES = ['profiles', ...PROGRESS_TABLES] as const;
 
 const FUNCTION_CALLS: Record<string, string> = {
@@ -20,6 +20,7 @@ const FUNCTION_CALLS: Record<string, string> = {
   save_review_item: `select public.save_review_item('${ALICE}', 'z', 1, '2026-12-20', null)`,
   merge_guest_progress: `select public.merge_guest_progress('${ALICE}', gen_random_uuid(), '[]'::jsonb, '[]'::jsonb, '[]'::jsonb)`,
   export_my_data: `select public.export_my_data('${ALICE}')`,
+  report_sign: `select public.report_sign('${ALICE}', 'a', 'other', '', 5, 20)`,
 };
 
 /** One row in every progress table for a user, written as the server writes it: through the functions, as service_role. */
@@ -31,6 +32,7 @@ async function seed(db: PGlite, userId: string): Promise<void> {
     await db.query(`select public.save_quiz_attempt($1, 'l1', 7, 10, false, $2::jsonb, array['a'], '2026-12-14')`, [userId, answers]);
     await db.query(`select public.set_sign_mark($1, 'a', true)`, [userId]);
     await db.query(`select public.merge_guest_progress($1, gen_random_uuid(), '[]'::jsonb, '[]'::jsonb, '[]'::jsonb)`, [userId]);
+    await db.query(`select public.report_sign($1, 'a', 'broken_video', 'video tidak jalan', 5, 20)`, [userId]);
   });
 }
 

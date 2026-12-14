@@ -74,6 +74,12 @@ const ROWS: Row[] = [
     until: 'Terhapus bersama akun',
   },
   {
+    data: 'Laporan isyarat yang kamu kirim: isyaratnya, alasan, catatan, waktu, dan ID akun kalau kamu sedang masuk',
+    where: 'Supabase, tabel laporan isyaread',
+    purpose: 'Memperbaiki konten kamus dan pelajaran, dan membatasi jumlah laporan per jam',
+    until: 'Paling lama 12 bulan, atau lebih cepat kalau akunmu dihapus',
+  },
+  {
     data: 'Cookie sesi masuk, hanya setelah kamu menekan Masuk dengan Google',
     where: (
       <>

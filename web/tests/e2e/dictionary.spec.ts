@@ -158,6 +158,23 @@ test.describe('sign detail', () => {
     if (sibling) await expect(section.locator(`a[href="/kamus/${sign.system}/${sibling}"]`)).toHaveCount(1);
   });
 
+  // F3-04. Nothing is sent here: a local run may have the secret key, and a test report would land in the real table.
+  test('the report form opens with the four reasons and asks for one before sending', async ({ page }) => {
+    const sign = FIRST!;
+    await page.goto(`/kamus/${sign.system}/${sign.slug}`);
+    const section = page.getByRole('region', { name: 'Lapor isyarat ini' });
+    await section.getByRole('button', { name: `Lapor isyarat ${sign.gloss}` }).click();
+    await expect(section.getByRole('radio')).toHaveCount(4);
+    await section.getByRole('button', { name: 'Kirim laporan' }).click();
+    await expect(section.getByText('Pilih salah satu alasan dulu.')).toBeVisible();
+  });
+
+  test('the broken-video link from a player opens the form with that reason chosen', async ({ page }) => {
+    const sign = FIRST!;
+    await page.goto(`/kamus/${sign.system}/${sign.slug}#lapor-video-rusak`);
+    await expect(page.getByRole('radio', { name: 'Video rusak atau tidak bisa diputar' })).toBeChecked();
+  });
+
   test('an unknown sign, or a sign under the wrong system, shows the not-found page', async ({ page }) => {
     const sign = FIRST!;
     const other = sign.system === 'bisindo' ? 'sibi' : 'bisindo';

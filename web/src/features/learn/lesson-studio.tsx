@@ -4,6 +4,7 @@ import type { Sign } from '@isyaread/content';
 import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { NAME_MAX_LETTERS, nameWords, spellWords, type SpelledWord } from '@/features/learn/lesson';
+import { entryHref } from '@/features/dictionary/search';
 import { SignPlayer } from '@/features/learn/player/sign-player';
 import {
   getCharacterShortcuts,
@@ -15,6 +16,7 @@ import { SignInfo } from '@/features/learn/sign-info';
 import { isUnderstood, understoodCount } from '@/features/progress/guest-progress';
 import { LOCAL_SAVE_FAILED, markUnderstood, openLesson, type WriteFailure } from '@/features/progress/progress-writes';
 import { useProgress } from '@/features/progress/use-progress';
+import { BROKEN_VIDEO_HASH } from '@/features/report/constants';
 
 type Props = {
   lessonSlug: string;
@@ -147,7 +149,12 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, 
               {position}: {current.gloss}
             </p>
           </div>
-          <SignPlayer sign={current} showCredit={false} keyboardShortcuts={characterShortcuts} />
+          <SignPlayer
+            sign={current}
+            showCredit={false}
+            keyboardShortcuts={characterShortcuts}
+            reportHref={`${entryHref(current)}#${BROKEN_VIDEO_HASH}`}
+          />
           <div className="flex flex-wrap gap-2">
             {/* aria-disabled rather than disabled keeps focus on the button at either end of the list. A click there
                 does nothing because stepSignIndex stops at the ends. */}
