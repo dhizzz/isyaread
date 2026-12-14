@@ -13,6 +13,8 @@ import {
 } from '@/features/learn/shortcut-preference';
 import { signStepShortcut, stepSignIndex } from '@/features/learn/shortcuts';
 import { SignInfo } from '@/features/learn/sign-info';
+import type { LessonEntry } from '@/features/learn/catalog';
+import { useLessonLock } from '@/features/learn/use-lesson-lock';
 import { isUnderstood, understoodCount } from '@/features/progress/guest-progress';
 import { LOCAL_SAVE_FAILED, markUnderstood, openLesson, type WriteFailure } from '@/features/progress/progress-writes';
 import { useProgress } from '@/features/progress/use-progress';
@@ -20,6 +22,8 @@ import { BROKEN_VIDEO_HASH } from '@/features/report/constants';
 
 type Props = {
   lessonSlug: string;
+  /** The lesson to pass before this one, or null for the first of the module. */
+  previous: LessonEntry['previous'];
   /** The lesson's signs, in teaching order. Must not be empty. */
   lessonSigns: Sign[];
   /** Every sign the page can show: the lesson's own plus letters of spelled words taught earlier. */
@@ -49,12 +53,13 @@ function CheckIcon({ className }: { className: string }) {
 }
 
 /** The interactive part of a lesson page: one player, the sign list beside it, and the spelled words (brief §9). */
-export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, spellName }: Props) {
+export function LessonStudio({ lessonSlug, previous, lessonSigns, signs, words, nextStep, spellName }: Props) {
   const [currentSlug, setCurrentSlug] = useState(lessonSigns[0]?.slug ?? '');
   const [saveFailed, setSaveFailed] = useState<WriteFailure | null>(null);
   // Lives only in this component: the name is never stored or sent anywhere.
   const [name, setName] = useState('');
-  const { mode, progress } = useProgress();
+  const { progress } = useProgress();
+  const lock = useLessonLock(lessonSlug, previous).kind;
   // The server cannot see localStorage, so it renders the default (on) and the client corrects it after hydration.
   const characterShortcuts = useSyncExternalStore(subscribeCharacterShortcuts, getCharacterShortcuts, () => true);
   const bySlug = new Map(signs.map((sign) => [sign.slug, sign]));
@@ -68,10 +73,11 @@ export function LessonStudio({ lessonSlug, lessonSigns, signs, words, nextStep, 
 
   // Opening the page is what puts a lesson in progress (brief, lesson statuses). Without storage it simply is not
   // recorded, which the page does not need to mention until the visitor marks a sign. It waits until the header
-  // knows whether the learner is signed in.
+  // knows whether the learner is signed in. A locked lesson reached by its address is not recorded: a started lesson
+  // stays open (U41), so one visit would undo the lock.
   useEffect(() => {
-    if (mode !== 'pending') void openLesson(lessonSlug);
-  }, [lessonSlug, mode]);
+    if (lock === 'unlocked') void openLesson(lessonSlug);
+  }, [lessonSlug, lock]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { SystemBadge } from '@/components/system-badge';
-import { lessonHref } from '@/features/learn/catalog';
+import { lessonHref, previousLesson } from '@/features/learn/catalog';
+import { LockedNotice } from '@/features/learn/locked-notice';
 import { lessonPage } from '@/features/learn/lesson';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { quizData } from '@/features/quiz/quiz-data';
@@ -60,6 +61,7 @@ async function Quiz({ params }: Props) {
   const published = contentModule.lessons.filter((candidate) => candidate.published);
   const next = published[published.findIndex((candidate) => candidate.slug === lesson.slug) + 1];
   const nextLesson = next ? { href: lessonHref(system, next.slug), title: next.title } : null;
+  const previous = previousLesson(contentModule.lessons, lesson.slug);
   const note = quizNote(system, contentModule.code);
 
   return (
@@ -74,6 +76,7 @@ async function Quiz({ params }: Props) {
         <h1 className="text-3xl font-bold">Kuis {lesson.title}</h1>
         {note && <p className="rounded-control border border-warning/60 px-3 py-2 text-sm">{note}</p>}
       </div>
+      <LockedNotice lessonSlug={lesson.slug} previous={previous} previousHref={previous && lessonHref(system, previous.slug)} />
       <QuizRunner
         {...quizData(contentModule, signs)}
         lessonSlug={lesson.slug}

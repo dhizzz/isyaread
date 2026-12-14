@@ -5,9 +5,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { SystemBadge } from '@/components/system-badge';
-import { lessonHref } from '@/features/learn/catalog';
+import { lessonHref, previousLesson } from '@/features/learn/catalog';
 import { lessonPage, letterSigns, signsForLesson, spellWords } from '@/features/learn/lesson';
 import { LessonStudio } from '@/features/learn/lesson-studio';
+import { LockedNotice } from '@/features/learn/locked-notice';
 import { SYSTEM_INFO } from '@/features/learn/systems';
 import { getLesson, getSign, modules, signs } from '@/lib/content';
 import { pageMetadata } from '@/lib/site';
@@ -63,6 +64,7 @@ async function Lesson({ params }: Props) {
   const moduleName = `${contentModule.code.toUpperCase()} · ${contentModule.title}`;
   const published = contentModule.lessons.filter((candidate) => candidate.published);
   const next = published[published.findIndex((candidate) => candidate.slug === lesson.slug) + 1];
+  const previous = previousLesson(contentModule.lessons, lesson.slug);
   const nextStep = next
     ? { href: lessonHref(system, next.slug), label: `Lanjut ke ${next.title}` }
     : { href: `/belajar/${system}`, label: `Kembali ke daftar pelajaran ${moduleName}` };
@@ -81,6 +83,7 @@ async function Lesson({ params }: Props) {
         <SystemBadge system={system} />
         <h1 className="text-3xl font-bold">{lesson.title}</h1>
       </div>
+      <LockedNotice lessonSlug={lesson.slug} previous={previous} previousHref={previous && lessonHref(system, previous.slug)} />
       <section aria-labelledby="tujuan" className="flex max-w-2xl flex-col gap-2">
         <h2 id="tujuan" className="text-xl font-semibold">
           Tujuan
@@ -93,6 +96,7 @@ async function Lesson({ params }: Props) {
       </section>
       <LessonStudio
         lessonSlug={lesson.slug}
+        previous={previous}
         lessonSigns={lessonSigns}
         signs={signsForLesson(lessonSigns, words, getSign)}
         words={words}

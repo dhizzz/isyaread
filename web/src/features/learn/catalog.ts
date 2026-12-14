@@ -68,23 +68,27 @@ export function lessonHref(system: SignSystem, lessonSlug: string): string {
   return `/belajar/${system}/${lessonSlug}`;
 }
 
+/** The published lesson before this one in its module, which must be passed first (brief §12). Null for the first. */
+export function previousLesson(lessons: readonly Lesson[], lessonSlug: string): LessonEntry['previous'] {
+  const index = lessons.findIndex((lesson) => lesson.slug === lessonSlug);
+  const previous = lessons.slice(0, Math.max(index, 0)).findLast((lesson) => lesson.published);
+  return previous ? { slug: previous.slug, title: previous.title } : null;
+}
+
 /** Modules as getModules returns them (one system, sorted by order), shaped for the module list. */
 export function moduleEntries(modules: readonly ContentModule[]): ModuleEntry[] {
   return modules.map((contentModule) => {
-    let previous: LessonEntry['previous'] = null;
     const lessons = contentModule.lessons.map((lesson): LessonEntry => {
       const status = lessonStatus(lesson);
-      const entry: LessonEntry = {
+      return {
         slug: lesson.slug,
         title: lesson.title,
         isReview: lesson.kind === 'review',
         signs: lesson.signs,
         status,
         href: canOpen(status) ? lessonHref(contentModule.system, lesson.slug) : null,
-        previous,
+        previous: previousLesson(contentModule.lessons, lesson.slug),
       };
-      if (lesson.published) previous = { slug: lesson.slug, title: lesson.title };
-      return entry;
     });
     return {
       code: contentModule.code,

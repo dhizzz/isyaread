@@ -28,7 +28,7 @@ test.describe('learn', () => {
       for (const lesson of modules.flatMap((entry) => entry.lessons)) {
         const link = page.getByRole('link', { name: lesson.title, exact: true });
         if (lesson.published) {
-          await expect(link).toHaveAttribute('href', `/belajar/${system}/${lesson.slug}`);
+          await expect(link).toHaveAttribute('href', `/belajar/${system}/${lesson.slug}?demo=1`);
         } else {
           await expect(link).toHaveCount(0);
           await expect(page.getByRole('heading', { level: 3, name: lesson.title, exact: true })).toBeVisible();
@@ -59,6 +59,28 @@ test.describe('learn', () => {
     await page.reload();
     await expect(card(first.title).getByText('Lulus', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: second.title, exact: true })).toHaveAttribute('href', `/belajar/bisindo/${second.slug}`);
+  });
+
+  test('a locked lesson opened from its address says so and stays locked', async ({ page }) => {
+    const lessons = (modulesOnDisk('bisindo')[0]?.lessons ?? []).filter((lesson) => lesson.published);
+    test.skip(lessons.length < 2, 'needs two published lessons in the first BISINDO module');
+    const [first, second] = lessons as [(typeof lessons)[0], (typeof lessons)[0]];
+    const notice = page.getByText('Pelajaran ini masih terkunci.');
+
+    for (const path of [`/belajar/bisindo/${second.slug}`, `/belajar/bisindo/${second.slug}/kuis`]) {
+      await page.goto(path);
+      await expect(notice).toBeVisible();
+      await expect(page.getByRole('link', { name: `Buka ${first.title}` })).toHaveAttribute('href', `/belajar/bisindo/${first.slug}`);
+    }
+    // The visits above did not unlock it.
+    await page.goto('/belajar/bisindo');
+    await expect(page.getByText(`Lulus kuis ${first.title} untuk membuka pelajaran ini.`)).toBeVisible();
+    await expect(page.getByRole('link', { name: second.title, exact: true })).toHaveCount(0);
+
+    await page.goto('/belajar/bisindo?demo=1');
+    await page.getByRole('link', { name: second.title, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: second.title })).toBeVisible();
+    await expect(notice).toHaveCount(0);
   });
 
   test('the chosen system is remembered and shown in the header after a reload', async ({ page }) => {
