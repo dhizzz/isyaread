@@ -77,7 +77,7 @@ describe('QuizRunner', () => {
     expect(within(result).getByText(/^(Lulus\.|Belum lulus\. Butuh minimal 8 benar\.)$/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ulangi' }));
-    expect(screen.getByRole('heading', { name: 'Soal 1 dari 10' })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Soal 1 dari 10' }));
   });
 
   it('saves a finished quiz once, with the score it shows', () => {

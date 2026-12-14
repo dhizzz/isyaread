@@ -76,7 +76,10 @@ function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref, nextLesson }:
   const nextRef = useRef<HTMLButtonElement>(null);
   const [save, setSave] = useState<SaveState>({ kind: 'saving' });
   const savedFor = useRef<QuizSession['questions'] | null>(null);
+  // Counts restarts, so the first question of a retried quiz takes focus like any later one.
+  const [round, setRound] = useState(0);
   const start = () => {
+    setRound((value) => value + 1);
     setSave({ kind: 'saving' });
     setSession(fresh());
   };
@@ -107,9 +110,10 @@ function Quiz({ lessons, signs, spellings, lessonSlug, lessonHref, nextLesson }:
   const current = session?.current;
   const locked = session !== null && isLocked(session);
   // A new question moves focus to its heading so screen readers start there; a checked one moves it to "Lanjut".
+  // The very first question of a visit leaves focus where the visitor is.
   useEffect(() => {
-    if (current !== undefined && current > 0) headingRef.current?.focus();
-  }, [current]);
+    if (current !== undefined && (current > 0 || round > 0)) headingRef.current?.focus();
+  }, [current, round]);
   useEffect(() => {
     if (locked) nextRef.current?.focus();
   }, [locked]);

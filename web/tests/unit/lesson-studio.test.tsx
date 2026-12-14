@@ -28,6 +28,7 @@ function renderStudio(words: string[] = [], spellName = false) {
   return render(
     <LessonStudio
       lessonSlug="fx-1"
+      previous={null}
       lessonSigns={LESSON}
       signs={[...LESSON, Z]}
       words={spelled}
@@ -90,7 +91,7 @@ describe('LessonStudio', () => {
     const { container } = render(
       <>
         <input aria-label="Cari" />
-        <LessonStudio lessonSlug="fx-1" lessonSigns={LESSON} signs={LESSON} words={[]} nextStep={NEXT_STEP} spellName={false} />
+        <LessonStudio lessonSlug="fx-1" previous={null} lessonSigns={LESSON} signs={LESSON} words={[]} nextStep={NEXT_STEP} spellName={false} />
       </>,
     );
     const field = container.querySelector('input');
